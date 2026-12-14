@@ -2211,7 +2211,7 @@ Router + Skill：路由只做分类，不做耗时执行。分完类，技能 Ag
 
 ### 12.7 LangChain 课件读本入口
 
-> LangChain V1.0.2 阅读稿见 `框架/02-LangChain与LangGraph.md` 第一部分；API 速查用 `框架/04-LangChain与LangGraph复习指南.md`，版本以锁文件为准。
+> LangChain V1.0.2 阅读稿见 `框架/02-LangChain与LangGraph.md` 第一部分；API 速查用 `框架/02-LangChain与LangGraph.md` 第四部分（API 手册）`，版本以锁文件为准。
 
 ### 12.8 LangGraph 课件读本入口
 
