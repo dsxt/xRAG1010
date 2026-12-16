@@ -2564,7 +2564,7 @@ MCP 是应用如何把工具交给模型。A2A 是跨信任边界的 Agent 如�
 ## 19. P2｜Harness 设计模式（Pi / DSH / Codex / Super-agent）
 
 > 这些项目用于学习设计模式，**面试谈机制与边界，不吹生产落地**。版本变化快，具体细节以官方文档与固定 commit 为准。
-> 深入阅读：Pi 看 `04-Agent架构/06-运行时与Pi对照.md`、`04-Agent架构/07-Pi源码精读.md`；DSH、Codex、三家横评和 Super-agent 分别看 `04-Agent架构/18-Harness拆解-DeepSeek.md`、`04-Agent架构/19-Harness拆解-Codex.md`、`04-Agent架构/20-Harness横评与选型.md`、`04-Agent架构/21-事件驱动与多Agent协作.md`。
+> 深入阅读：Pi 看 `04-Agent架构/06-运行时与Pi对照.md`、`04-Agent架构/Pi源码/00-地图与阅读顺序.md`；DSH、Codex、三家横评和 Super-agent 分别看 `04-Agent架构/18-Harness拆解-DeepSeek.md`、`04-Agent架构/19-Harness拆解-Codex.md`、`04-Agent架构/20-Harness横评与选型.md`、`04-Agent架构/21-事件驱动与多Agent协作.md`。
 
 ### 19.1 Harness 的定义
 
