@@ -88,7 +88,7 @@
 | AWS 计算 | Lambda 运行时 `python3.12`–`python3.14`（`python3.15` 计划 2026-11），SnapStart 支持 Python，新增 Durable Functions 和 Managed Instances；ECS 原生蓝绿 / 线性 / 金丝雀部署，Express Mode 一键建服务 | Django 主站放 ECS Fargate，事件驱动的短任务放 Lambda（9.7） |
 | LangChain / LangGraph | LangChain 1.5（要求 Python ≥3.11）：`create_agent` + middleware 取代 `create_react_agent`；`AgentExecutor`、旧 Chain 移到 `langchain-classic`；LangGraph 1.x 的 StateGraph / checkpointer / `interrupt` / `Command` / `Send` 不变 | 面试别再讲 AgentExecutor；讲 middleware（HITL、摘要、模型路由、工具调用限制） |
 | 微软系 | Microsoft Agent Framework 1.0 GA（2026-04，Python/.NET），合并 Semantic Kernel 与 AutoGen；AutoGen 进入维护模式 | 多 Agent 编排选型时提它，而不是 AutoGen 0.4 |
-| Agent 协议 | MCP 2026-07-28 版（无状态核心）；A2A 1.0（2026-03，签名 Agent Card、多租户、gRPC/HTTP/JSON-RPC 绑定）；AG-UI 1.0（2026-09，Agent ↔ 前端）；MCP、A2A、Agent Skills 都归入 Linux 基金会下的 AAIF | 三层协议：Agent↔工具（MCP）、Agent↔Agent（A2A）、Agent↔UI（AG-UI） |
+| Agent 协议 | MCP 2026-07-28 稳定版（2026-07-28 发布，无状态核心）；A2A 1.0.0（2026-03-12，签名 Agent Card、多租户、gRPC/HTTP/JSON-RPC 绑定）；AG-UI 1.0（2026-09，Agent ↔ 前端）；MCP、A2A、Agent Skills 都归入 Linux 基金会下的 AAIF | 三层协议：Agent↔工具（MCP）、Agent↔Agent（A2A）、Agent↔UI（AG-UI）。AAIF 归属 2026-12-16 未复核 |
 | OpenAI 接口 | Responses API 为新项目推荐接口；Assistants API 已于 2026-08-26 下线（迁移到 Responses + Conversations）；GPT-5.4 起 Chat Completions 在 `reasoning_effort≠none` 时不支持工具调用 | 网关要同时兼容 Chat Completions 与 Responses 两种协议 |
 | 开源模型 | Qwen3.8 系列（27B 为 Apache-2.0，Gated DeltaNet 线性注意力与全注意力 3:1 混合）、DeepSeek V4.1（MIT，1M 上下文）、Kimi K3.1、GLM-5.3（稀疏 + 线性混合注意力）、MiniMax-M3.1 | 混合注意力 / 稀疏注意力让 KV Cache 公式和长上下文成本都变了（见 31.3、32.6） |
 | 推理框架 | vLLM 0.29（Model Runner V2 默认、`vllm serve`）；SGLang 0.5.23（`sglang serve`，镜像 CUDA 13） | 启动命令、PD 分离、EPD（多模态编码分离）是高频追问 |
@@ -5139,7 +5139,7 @@ class ToolExecutor:
 | Resources | 应用决定读取 | 只读的上下文数据（文件、数据库记录），用 URI 标识 |
 | Prompts | 用户选择 | 预置提示模板 |
 
-客户端原语：Sampling（Server 请求 Host 调用 LLM）、Roots（文件系统边界）、Elicitation（Server 向用户索要输入）。2026-07-28 版本中这些“服务端反向请求客户端”的交互不再作为独立请求发送，而是内嵌在 `tools/call` 等响应的 `IncompleteResult` 里（MRTR，多轮往返请求），客户端补齐输入后重试原请求；Roots、Sampling、Logging 被正式标记为弃用。
+客户端原语：Sampling（Server 请求 Host 调用 LLM）、Roots（文件系统边界）、Elicitation（Server 向用户索要输入）。`2026-07-28` 已于 2026-07-28 发布为稳定版。这一版里，服务端向客户端要采样或补充输入时不再另开反向请求，改为 MRTR：结果里说明还缺什么，客户端补齐后重试原请求。
 
 **生命周期（2025-11-25 及以前）**：`initialize`（协商协议版本与能力）→ `notifications/initialized` → `tools/list`、`tools/call`、`resources/read`… → 关闭。
 
