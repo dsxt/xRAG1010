@@ -137,7 +137,7 @@ prepare（redo 落盘，标记 prepare）
 
 **长事务 + DDL 是经典事故**：一个没提交的长查询占着 MDL 读锁，此时一条 `ALTER TABLE` 排队，后面所有对该表的写入全部排队。要避免：DDL 前先看长事务；给 DDL 设 `lock_wait_timeout`。
 
-## 8. 常见坑
+## 9. 常见坑
 
 - **以为有索引就快**：优化器估全表更便宜时照样全表。
 - **对索引列做函数**：`WHERE DATE(t)`、`WHERE a+1`，索引直接失效。
@@ -146,7 +146,7 @@ prepare（redo 落盘，标记 prepare）
 - **把 binlog 当 redo**：一个是逻辑复制，一个是物理恢复，不是一回事。
 - **只看估计值不看实际值**：`EXPLAIN` 的 `rows` 是估计，`EXPLAIN ANALYZE` 才是实际。
 
-## 9. 自检问题
+## 10. 自检问题
 
 - `WHERE a = 1 OR b = 2` 为什么可能不走索引？
 - `Using index` 和 `Using index condition` 差在哪？
@@ -155,8 +155,8 @@ prepare（redo 落盘，标记 prepare）
 - 死锁时回滚哪个事务？
 - redo 和 binlog 分别解决什么？
 
-## 10. 依据
+## 11. 依据
 
 - `后端基础/传统后端-Go.md` 第 1 章（MySQL）：索引、事务、隔离与锁、复制与高可用、SQLAlchemy / GORM / MyBatis 与连接、分库分表。
-- `后端基础/传统后端-Java.md` 第 1 章、`03-传统后端-Python.md` 第 1 章：同一套机制的三语言落地。
+- `后端基础/传统后端-Java.md` 第 1 章、`后端基础/传统后端-Python.md` 第 1 章：同一套机制的三语言落地。
 - `06-容错与降级.md`（锁与超时）、`08-消息队列与幂等.md`（发件箱与唯一约束）。
