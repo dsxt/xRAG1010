@@ -113,9 +113,9 @@
 | --- | --- | --- |
 | LLM | `05-模型与部署/模型基础/04-LLM.md` | 第 2 章学习提纲与 2.11 入口 |
 | Agent 组件速览 | `04-Agent架构/速查-agent组成.md` | 第 3 章学习提纲与 3.0 入口 |
-| Agent 运行时 | `04-Agent架构/框架/01-agent运行时.md` | 第 3 章学习提纲与 3.12 入口 |
+| Agent 运行时 | `04-Agent架构/09-Agent运行时.md` | 第 3 章学习提纲与 3.12 入口 |
 | RAG | `03-数据与知识/05-RAG全流程.md` | 第 5 章学习提纲与 5.8 入口 |
-| LangChain / LangGraph | `04-Agent架构/框架/02-LangChain与LangGraph.md` | 第 12 章选型提纲与 12.7、12.8 入口 |
+| LangChain / LangGraph | `04-Agent架构/框架/02-LangChain.md`、`04-Agent架构/框架/03-LangGraph.md` | 第 12 章选型提纲与 12.7、12.8 入口 |
 | 四个项目 | `04-Agent架构/学习路线/09-学习路线-四个项目.md` | 第 29 章只留项目总览和闸门摘要 |
 
 学习路线长课程已拆进 `学习路线/00-路线地图.md` 指向的各篇；本指南不复制其逐任务教学内容。企业落地正文见 `02-落地与运营.md`。
@@ -605,7 +605,7 @@ continuous batching 提高吞吐时，同批其他请求会把单请求的 ITL �
 
 ### 3.0 Agent 架构速览入口
 
-> 组件、多 Agent 拓扑和企业分层速查卡见 `速查-agent组成.md`；运行时完整机制见 `框架/01-agent运行时.md`。本章只保留学习时需要掌握的决策与失败边界。
+> 组件、多 Agent 拓扑和企业分层的索引见 `速查-agent组成.md`；运行时完整机制见 `09-Agent运行时.md`。本章只保留学习时需要掌握的决策与失败边界。
 
 ### 3.1 循环结构
 
@@ -914,7 +914,7 @@ LangGraph 的 interrupt 会重放整个节点，见第 3.7 节。节点里的副
 
 ### 3.12 Agent 运行时完整专题入口
 
-> 唯一正文为 `框架/01-agent运行时.md`，包含状态对象、单 Agent 循环、工具契约、模型路由、多 Agent、MCP / A2A、沙箱、渠道和评测门禁。手写循环与运行中消息注入还可对照 `23-Steer机制实现.md`。
+> 唯一正文为 `09-Agent运行时.md`，包含状态对象、单 Agent 循环、工具契约、模型路由、多 Agent、沙箱、渠道和评测门禁。MCP 协议和接入顺序见 `01-请求全流程.md`。手写循环与运行中消息注入还可对照 `23-Steer机制实现.md`。
 
 ## 4. P0｜上下文工程与记忆
 
@@ -2194,11 +2194,11 @@ Router + Skill：路由只做分类，不做耗时执行。分完类，技能 Ag
 
 ### 12.7 LangChain 课件读本入口
 
-> LangChain V1.0.2 阅读稿见 `框架/02-LangChain与LangGraph.md` 第一部分；API 速查用 `框架/02-LangChain与LangGraph.md` 第四部分（API 手册）`，版本以锁文件为准。
+> LangChain V1.0.2 阅读稿见 `框架/02-LangChain.md`。原 API 手册里留下的遗留 Chain 和 LangSmith 在该文件文末。版本以锁文件为准。
 
 ### 12.8 LangGraph 课件读本入口
 
-> LangGraph V1.1.0 阅读稿见 `框架/02-LangChain与LangGraph.md` 第二部分。图、状态、Reducer、超步、Checkpoint 和 Interrupt 只在该正文展开，本指南不再复制。
+> LangGraph V1.1.0 阅读稿见 `框架/03-LangGraph.md`。图、状态、Reducer、超步、Checkpoint 和 Interrupt 只在该正文展开，本指南不再复制。
 
 ## 13. P1｜MCP 与 A2A
 

@@ -4252,7 +4252,7 @@ async def agent(question: str, max_steps: int = 6) -> str:
 - **Checkpointer**：每一步（super-step）后保存状态快照，按 `thread_id` 区分会话。实现：`InMemorySaver`（开发）、`SqliteSaver`、`PostgresSaver`、Redis。带来：多轮记忆、断点续跑、**时间旅行**（回到历史状态重跑）、人工介入。
 - **interrupt**：在节点中调用 `interrupt(payload)` 暂停图执行等待人工输入，用 `Command(resume=value)` 恢复。用于高危操作审批。
 - **RetryPolicy**：节点级重试。
-- **recursion_limit**：最大步数（默认 25），超过抛 `GraphRecursionError`，防止死循环。
+- **recursion_limit**：图的递归上限。默认值和它计的是超步，见 `04-Agent架构/框架/03-LangGraph.md` 第 7 节。
 - **流式**：`graph.stream(..., stream_mode="updates" | "values" | "messages" | "custom")`，`messages` 模式可逐 token 输出。
 - **Subgraph**：子图作为节点嵌入，实现模块化和多 Agent。
 - **Store**：跨线程（跨会话）的长期记忆存储（`InMemoryStore`/`PostgresStore`，支持向量检索）。
@@ -5188,21 +5188,7 @@ if __name__ == "__main__":
 
 **MCP Client：在自己的 Agent 中接入 MCP 工具**
 
-```python
-from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-
-async def list_and_call():
-    async with streamablehttp_client("http://localhost:8000/mcp") as (read, write, _):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-            tools = (await session.list_tools()).tools
-            openai_tools = [{"type": "function", "function": {
-                "name": t.name, "description": t.description, "parameters": t.inputSchema}} for t in tools]
-            # 把 openai_tools 交给模型；模型返回 tool_call 后：
-            result = await session.call_tool("search_knowledge", {"query": "报销流程"})
-            return [c.text for c in result.content if c.type == "text"]
-```
+客户端顺序只在 `04-Agent架构/框架/02-LangChain.md` 写一次，并标明它对应规范 `2025-11-25` 还是 `2026-07-28`。这里不再放第二份 `initialize()` 示例。上面的服务端装饰器与那一处是同一套课件写法。
 
 **面试题**
 
@@ -5219,7 +5205,7 @@ async def list_and_call():
    - **代价**：stdio 部署简单，但不能多副本。Streamable HTTP 能水平扩展，要自己做 OAuth 和工具级权限。
    - **追问**：断流了怎么续？不按 `Last-Event-ID` 续传。客户端用新请求重发；长任务用协议里的 tasks 查询，不和本系统的 `task_id` 混用。
    - **踩坑**：远程还按 `initialize` 加会话粘住一台机器；或者把用户令牌原样转给 MCP Server。令牌停在 Go 接入网关，按这个 Server 的 audience 换短期令牌。
-6. **MCP 2026-07-28 为什么改成无状态？对你写的 Server 有什么影响？** 原来会话绑定在签发它的实例上，多副本部署要粘性路由 + 共享会话存储，网关、Serverless 都很难做。改成每个请求自描述后，Server 可以像普通 HTTP API 一样水平扩展。影响：自研 Server 不能再依赖会话里存的东西（如“当前打开的浏览器”），要改成工具返回显式 handle；依赖 `ping`、`resources/subscribe` 的逻辑要迁到传输层保活和 `subscriptions/listen`；上面示例客户端里的 `session.initialize()` 在新版本 SDK 中会被 `server/discover` 协商替代或作为回退路径。
+6. **MCP 2026-07-28 为什么改成无状态？对你写的 Server 有什么影响？** 原来会话绑定在签发它的实例上，多副本部署要粘性路由 + 共享会话存储，网关、Serverless 都很难做。改成每个请求自描述后，Server 可以像普通 HTTP API 一样水平扩展。影响：自研 Server 不能再依赖会话里存的东西（如“当前打开的浏览器”），要改成工具返回显式 handle；依赖 `ping`、`resources/subscribe` 的逻辑要迁到传输层保活和 `subscriptions/listen`；课件里的 `ClientSession.initialize()` 属于规范 `2025-11-25` 的写法；`2026-07-28` 不再把这次握手当作必须先完成的步骤，见 `04-Agent架构/框架/02-LangChain.md`。
 
 ---
 
