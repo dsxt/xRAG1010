@@ -1,7 +1,7 @@
 # LangChain 与 LangGraph（课件阅读稿）
 
 > 口径：2026-12-11。本文件由尚硅谷《大模型技术之 LangChain》V1.0.2 与《大模型技术之 LangGraph》V1.1.0 两份课件稿合并而成。两门课是同一套课件的前后两段，合并后只保留一份。
-> 分工：**本文件是课件阅读稿**；对外口述用 `03-面试压缩.md`；查 API 用 `04-复习指南.md`；跨层工程口径看 `01-agent运行时.md` 与 `04-Agent架构/01`、`03`、`04`。
+> 分工：**本文件是课件阅读稿**。对外口述在第三部分，API 在第四部分。跨层工程口径看 `01-agent运行时.md` 与 `04-Agent架构/01`、`03`、`04`。
 > 合并说明：原两篇的章节标题各降一级（`##` → `###`），内容未改动。
 
 ---
@@ -133,7 +133,7 @@ Token 是模型处理的最小单位，按 token 计费，生成也是一个 tok
 
 #### 2.5 本地模型：Ollama
 
-Ollama 把主流 LLaMA 架构开源模型（Qwen、DeepSeek 等）的下载、启动、本地推理包成一套。课程的定位：适合原型和本地开发。生产部署用 vLLM 这一类框架。
+Ollama 把下载、启动和本地推理包成一套，底层跑的是 llama.cpp，模型文件是 GGUF。Qwen、DeepSeek 要先有对应的 GGUF，不是 Ollama 自己实现了一套 LLaMA 推理。课程的定位：适合原型和本地开发。生产部署用 vLLM 这一类框架。
 
 安装：Windows 走安装包，Linux 用官网的 `install.sh`（检查环境、下二进制、建用户和服务、拉起进程）。`ollama run qwen3:8b` 下载并运行。模型很大时，把 Ollama 的 model location 指到已有的模型目录再运行。
 
@@ -1016,7 +1016,7 @@ Token 是模型处理的最小单位，按 token 计费，也是一个一个往�
 
 这四个名字在后面所有 Runnable 上重复出现。
 
-Ollama 把 Qwen、DeepSeek 这类 LLaMA 架构开源模型的下载、启动、本地推理包成一套，适合原型和本地开发。生产部署用 vLLM 这一类。Windows 走安装包，Linux 用官网 `install.sh`（检查环境、下二进制、建用户和服务、拉起进程）。`ollama run qwen3:8b` 下载并运行；模型很大时把 model location 指到已有目录。LangChain 侧装 `langchain-ollama`，`ChatOllama(model="qwen3:8b")`，不在默认地址就加 `base_url="http://localhost:11434"`。之后同样是 `invoke`。
+Ollama 把下载、启动和本地推理包成一套，底层是 llama.cpp，文件格式是 GGUF。Qwen、DeepSeek 要先有对应的 GGUF。适合原型和本地开发。生产部署用 vLLM 这一类。Windows 走安装包，Linux 用官网 `install.sh`（检查环境、下二进制、建用户和服务、拉起进程）。`ollama run qwen3:8b` 下载并运行；模型很大时把 model location 指到已有目录。LangChain 侧装 `langchain-ollama`，`ChatOllama(model="qwen3:8b")`，不在默认地址就加 `base_url="http://localhost:11434"`。之后同样是 `invoke`。
 
 ### 3. 结构化输出、模板、LCEL
 

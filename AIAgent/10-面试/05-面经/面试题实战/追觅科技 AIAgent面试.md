@@ -342,6 +342,3 @@ def topo_sort(graph):
 4. 中间件：Redis/MQ(Kafka/RocketMQ)在Agent场景的工程用法
 5. 算法：LRU+TTL、合并k有序链表、拓扑排序（手写+复杂度）
 6. Agent安全、评估指标、MCP协议、ToolCalling容错、幂等重试
-
-
-要不要我把这份文档拆成**一页精简背诵版**（压缩字数，适合面试前快速过一遍）？
