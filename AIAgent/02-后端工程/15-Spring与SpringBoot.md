@@ -20,7 +20,7 @@
 **两个高频追问**：
 
 - **AOP 代理在哪一步生成**：`BeanPostProcessor` 的后置处理。所以在构造器里 `this.method()` 自调用不会走代理——事务、`@Async`、缓存全部失效。
-- **循环依赖**：靠**三级缓存**解决（singletonObjects / earlySingletonObjects / singletonFactories），只能解**setter 注入的单例**；构造器注入和原型（prototype）都解不了。
+- **循环依赖**：Spring Boot 2.6 起默认禁止循环引用，`spring.main.allow-circular-references` 默认是 false。允许之后，三级缓存（singletonObjects / earlySingletonObjects / singletonFactories）只能解 **setter 注入的单例**；构造器注入和原型（prototype）都解不了。优先拆开循环，不要靠把这个开关打开。
 
 ## 2. 事务
 
@@ -59,7 +59,8 @@
 | 版本 | 机制 |
 | --- | --- |
 | 早期 | `META-INF/spring.factories` 里的 `EnableAutoConfiguration` |
-| Spring Boot 2.7+ | `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` |
+| Spring Boot 2.7 | 新文件 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，同时仍认 `spring.factories` |
+| Spring Boot 3.0 起 | 自动配置不再读 `spring.factories` 里的 `EnableAutoConfiguration`。只认上一行的 imports 文件。`spring.factories` 里其他键不受影响 |
 
 **原理**：启动时按配置导入自动配置类，再由 `@ConditionalOnClass`、`@ConditionalOnMissingBean`、`@ConditionalOnProperty` 等条件注解决定**哪些生效**。
 
