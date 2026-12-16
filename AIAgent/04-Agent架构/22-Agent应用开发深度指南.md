@@ -76,7 +76,7 @@
 | --- | --- |
 | 配比 | Pi / DSH / Codex / Super-agent 从学习 P0 降到学习 P2，收成一章「Harness 设计模式」，以模式为主、产品为例 |
 | 新增 | 推理模型、编码 Agent、GUI Agent、Agent 评测、主流 Agent SDK、微调、Python 异步、持久执行、间接注入与工具投毒、实时语音、笔试与基本功 |
-| 更正 | MCP 传输改为 stdio + Streamable HTTP，授权按 OAuth 2.1；AutoGen 已归档，改讲 Microsoft Agent Framework；vLLM V1 已移除 KV 交换与 `swap_space`，抢占用重算；压缩方案改为按场景选择，不再给固定排序 |
+| 更正 | MCP 传输改为 stdio + Streamable HTTP，授权按 OAuth 2.1；AutoGen 进入维护模式，改讲 Microsoft Agent Framework；vLLM V1 已移除 KV 交换与 `swap_space`，抢占用重算；压缩方案改为按场景选择，不再给固定排序 |
 | 删除 | 无出处的数字（语义缓存 30%~70%、「卡在某个档位」之类） |
 | 结构 | 补充卷并回主章节；各节不再单列题目，题目统一放第 25 章并附答案要点；推演内容标注 `[推演]` |
 
@@ -676,7 +676,7 @@ chunk_id 用来回头再取原文。列表里放短摘要和编号。大段原�
 
 写工具只留三行对照：
 
-确认前，写工具不出现在模型可见列表里。
+确认前，写工具对模型可见、可提议，但不可执行。拦截在策略层。
 
 幂等键是业务键加客户端请求 id。
 
@@ -2140,7 +2140,7 @@ search/replace 匹配到 0 处或多处：不应用，把匹配数和相近片�
 | CrewAI | 角色 + 任务 + 流程（顺序 / 层级） | 固定流水线、快速原型 |
 | Microsoft Agent Framework | AutoGen 与 Semantic Kernel 合并后的继任者，图工作流 + 多 Agent | 微软生态、企业场景 |
 
-- **AutoGen 已归档，不再维护**，微软建议迁移到 Microsoft Agent Framework。面试被问到 AutoGen，讲它的思想（对话式多 Agent、群聊选发言人），同时说明现状
+- **AutoGen 处于维护模式**，新项目用 Microsoft Agent Framework。面试被问到 AutoGen，讲它的思想（对话式多 Agent、群聊选发言人），同时说明现状
 - 选型讲法：控制力需求、可恢复性、可观测、团队生态、厂商锁定
 
 ### 12.4 多 Agent 的工程问题
@@ -2820,7 +2820,7 @@ Harness = 模型之外的一切：循环、工具、环境、状态、会话、�
     要精确控制流程和可恢复：LangGraph；快速搭建、OpenAI 生态：Agents SDK；固定角色流水线原型：CrewAI。还要看可观测、团队熟悉度和锁定风险。
 
 29. **AutoGen 现在还能用吗？**
-    已归档、不再维护，微软建议迁移到 Microsoft Agent Framework。可以讲它的群聊式多 Agent 思想，新项目不用它。
+    处于维护模式，新项目用 Microsoft Agent Framework。可以讲它的群聊式多 Agent 思想，新项目不用它。
 
 30. **多 Agent 交接时信息丢失怎么办？**
     交接内容结构化：目标、约束、已完成、产物引用；子 Agent 的结果有固定格式；交接关系在 Trace 中可见。
@@ -3070,7 +3070,7 @@ Harness = 模型之外的一切：循环、工具、环境、状态、会话、�
 | G0 | 不看笔记讲清导入图、查询图、写死的逻辑，10 分钟 |
 | G1 | 30 题、强制引用、空证据不调用模型。数字：拒答正确率、无关切片比例、P95 |
 | G2 | 高置信度收窄或无商品名拦截，至少一个指标改善 |
-| G3 / G3b | `POST /retrieve` 和 5 个工具；非法调用为 0。MCP 只读可调，写工具确认前不可见 |
+| G3 / G3b | `POST /retrieve` 和 5 个工具；非法调用为 0。MCP 只读可调，写工具确认前可见但不可执行 |
 | G4–G6 | 最大轮次、空召回不编造、澄清可恢复、确认后写入 100%、重放不重复 |
 | G7–G8 | 任取请求能还原；取消后 0 次新工具调用；2 副本可续会话；20 并发有 P95 和 429，这次记录不叫压测结论 |
 | G9 | 与 P2 比完成率、重复调用、token、P95。不达标就退回单 Agent，并把结论写进 README |
