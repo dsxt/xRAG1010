@@ -513,7 +513,7 @@ def researcher(state) -> Command[Literal["supervisor"]]:
 | AgentScope / Spring AI Alibaba | 多 Agent 消息 / Java 生态 Agent | 阿里开源，国内文档和案例多 | 国内企业、Java 团队 |
 | Dify / Coze / n8n | 可视化工作流 | 低代码 | 业务方自建应用 |
 
-> AutoGen 已于 2025-10 进入维护模式（只修 bug 和安全问题），不是当前主推荐。微软生态的新项目用 Microsoft Agent Framework。社区分叉 AG2 仍在维护，面试时说明它和主路径的差别即可。对照实验可以用 CrewAI，实验结论不升格成生产编排。
+> AutoGen 的维护模式没有官方出处，见 `04-Agent架构/11-外部事实出处.md` §2，面试时不要说成已核实。官方博文只确认 Microsoft Agent Framework 1.0（2026-04-03）把 Semantic Kernel 与 AutoGen 收进同一个 SDK。新项目讲这个 SDK。对照实验可以用 CrewAI，实验结论不升格成生产编排。
 
 **面试题**
 

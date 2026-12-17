@@ -5,7 +5,7 @@
 > 标记：★★★ 必考必会；★★ 高频加分；★ 了解即可，能聊。
 > 口径：2026-12-17。性质：阅读笔记。正文已按节拆到本目录其余文件，这里只留对照。原口径日期是 2026-11-20。
 > 生产步骤以 `04-Agent架构/01-请求全流程.md`、`04-Agent架构/03-语言分工.md`、`04-Agent架构/04-生产架构.md` 为准。面经里的数字和框架选型不升格为上线步骤。
-> 口述沿用这些判断：接入网关和模型网关用 Go；沙箱和热点计算用 Rust；编排、RAG、评测用 Python；页面和 CLI 用 TypeScript。远程 MCP 是 Streamable HTTP，本机用 stdio，新接入不用旧的 HTTP+SSE 双端点。AutoGen 处于维护状态，微软生态新项目用 Microsoft Agent Framework，对照实验可以用 CrewAI。vLLM V1 抢占后重算，不写 `swap_space` 把 KV 换到 CPU。策略只有一份，写操作在策略不可用时失败关闭。幂等的最后一道是业务表唯一约束；Redis 只做锁、取消、限流。任务状态只用小写：`queued`、`running`、`waiting_approval`、`waiting_tool`、`succeeded`、`failed`、`cancelled`、`timed_out`、`handed_off`。预算耗尽是 `failed` + `budget_exceeded`。断开一次生成不等于取消多步任务。空召回不等于拒答。模型重试不套到写工具。收益若要报数字，标明是例题或写明须压测校准。
+> 口述沿用这些判断：接入网关和模型网关用 Go；沙箱和热点计算用 Rust；编排、RAG、评测用 Python；页面和 CLI 用 TypeScript。远程 MCP 是 Streamable HTTP，本机用 stdio，新接入不用旧的 HTTP+SSE 双端点。AutoGen 的维护说法不当口径，见 `04-Agent架构/16-口径总表.md` §6。微软生态新项目用 Microsoft Agent Framework，对照实验可以用 CrewAI。vLLM V1 抢占后重算，不写 `swap_space` 把 KV 换到 CPU。策略只有一份，写操作在策略不可用时失败关闭。幂等的最后一道是业务表唯一约束；Redis 只做锁、取消、限流。任务状态只用小写：`queued`、`running`、`waiting_approval`、`waiting_tool`、`succeeded`、`failed`、`cancelled`、`timed_out`、`handed_off`。预算耗尽是 `failed` + `budget_exceeded`。断开一次生成不等于取消多步任务。空召回不等于拒答。模型重试不套到写工具。收益若要报数字，标明是例题或写明须压测校准。
 
 ## 旧节号对照
 

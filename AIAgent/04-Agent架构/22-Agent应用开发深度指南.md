@@ -58,7 +58,7 @@
 | --- | --- |
 | 配比 | Pi / DSH / Codex / Super-agent 从学习 P0 降到学习 P2，收成一章「Harness 设计模式」，以模式为主、产品为例 |
 | 新增 | 推理模型、编码 Agent、GUI Agent、Agent 评测、主流 Agent SDK、微调、Python 异步、持久执行、间接注入与工具投毒、实时语音、笔试与基本功 |
-| 更正 | MCP 传输改为 stdio + Streamable HTTP，授权按 OAuth 2.1；AutoGen 进入维护模式，改讲 Microsoft Agent Framework；vLLM V1 已移除 KV 交换与 `swap_space`，抢占用重算；压缩方案改为按场景选择，不再给固定排序 |
+| 更正 | MCP 传输改为 stdio + Streamable HTTP，授权按 OAuth 2.1；AutoGen 不写成已归档，也不把维护模式当成已核实，新项目改讲 Microsoft Agent Framework；vLLM V1 已移除 KV 交换与 `swap_space`，抢占用重算；压缩方案改为按场景选择，不再给固定排序 |
 | 删除 | 无出处的数字（语义缓存 30%~70%、「卡在某个档位」之类） |
 | 结构 | 补充卷并回主章节；各节不再单列题目，题目统一放第 25 章并附答案要点；推演内容标注 `[推演]` |
 
@@ -604,7 +604,7 @@ asyncio、流式和中间件见 `02-后端工程/后端基础/传统后端-Pytho
     要精确控制流程和可恢复：LangGraph；快速搭建、OpenAI 生态：Agents SDK；固定角色流水线原型：CrewAI。还要看可观测、团队熟悉度和锁定风险。
 
 29. **AutoGen 现在还能用吗？**
-    处于维护模式，新项目用 Microsoft Agent Framework。可以讲它的群聊式多 Agent 思想，新项目不用它。
+    官方博文确认 Microsoft Agent Framework 1.0（2026-04-03）把 Semantic Kernel 与 AutoGen 收进同一个 SDK。维护模式没有官方出处，见 `11-外部事实出处.md` §2，不当成已核实。可以讲群聊式多 Agent 思想。新项目讲 Agent Framework。
 
 30. **多 Agent 交接时信息丢失怎么办？**
     交接内容结构化：目标、约束、已完成、产物引用；子 Agent 的结果有固定格式；交接关系在 Trace 中可见。
@@ -704,7 +704,7 @@ asyncio、流式和中间件见 `02-后端工程/后端基础/传统后端-Pytho
 | 推理、RAG、工具治理、异步、生产稳定性 | 高 | 行业共识 |
 | vLLM V1 抢占与 `swap_space` 移除 | 高 | 官方文档与合并记录 |
 | MCP 传输与授权 | 高 | 2026-07-28 版规范；规范仍在演进，面试前再看一次最新版本 |
-| AutoGen 归档 | 高 | 官方仓库声明 |
+| AutoGen 是否进入维护 | 待核 | `11` §2 是二手。§21 的官方博文没有写维护模式 |
 | 各 Agent SDK 定位 | 较高 | 版本迭代快，以官方文档为准 |
 | Pi / DSH / Super-agent 机制 | 待核 | 机制对照见 `20-Harness横评与选型.md` 和 `21-事件驱动与多Agent协作.md`。耗时和 token 数字不能当成已经核实的实验结果 |
 | 标 `[推演]` 的内容 | 中 | 工程经验推断，面试表述为个人判断 |

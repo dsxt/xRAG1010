@@ -442,5 +442,5 @@ L5 以下再拆六个维度：
 29. 预算用完只记 `policy_denied`，或由模型在正文里宣布费用耗尽。任务应为 `failed`，原因码 `budget_exceeded`。
 30. 用一个固定的语义缓存命中率做容量和 ROI。命中率要用本场景基线校准。含个人信息、时效或因人而异的结果不进共享生成缓存。
 31. 按 GPU 与 CPU 之间的 KV 交换做显存容量。vLLM V1 抢占后重算。
-32. 新项目以 AutoGen 为编排主路径。AutoGen 处于维护状态。微软生态用 Microsoft Agent Framework。对照实验可以用 CrewAI。
+32. 新项目以 AutoGen 为编排主路径。维护说法不当口径，见 `04-Agent架构/16-口径总表.md` §6。微软生态用 Microsoft Agent Framework。对照实验可以用 CrewAI。
 33. 用 Redis 锁或 Lua 当幂等的最终证明。最后一道是业务表唯一约束。

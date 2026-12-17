@@ -17,12 +17,15 @@
 | 6.0 | 2025-12 | 3.12–3.14 | 2027-04 | 内置后台任务框架（只负责定义和入队，执行要靠外部 worker）、原生 CSP、模板片段；`DEFAULT_AUTO_FIELD` 默认改为 `BigAutoField` |
 | 6.1 | 2026-08 | 3.12–3.15 | 2027-12 | 字段获取模式 `fetch_mode()`、数据库级 `on_delete`（`DB_CASCADE` 等）、`MAILERS` 多邮件后端 |
 
+5.2 的延长支持到 2028-04、6.1 发布说明日期 2026-08-05、以及 6.1.3 起的 Python 3.15，见 `04-Agent架构/11-外部事实出处.md` §21。表里 6.0、6.1 的支持截止月没有在那一节打开，待核。
+
 - 按 DEP 20，原计划的 7.0 / 7.1 改用日历版本号，叫 Django 2028 / 2029，弃用警告类也随之改名（`RemovedInDjango2028Warning`）。
 - Python 3.8、3.9、3.10 已分别在 2024-10、2025-10、2026-10 停止安全更新。JD 写"精通 Python 3.8+"，说明平台大概率还跑在 3.8 / 3.9 上，升级是刚需。
-- **真正限制升级上限的是第三方生态**：
-  - DRF 3.18（2026-08）只支持 Django 5.2 / 6.0 / 6.1，要求 Python ≥3.10。
-  - graphene-django 最新版 3.2.3（2026-03）的依赖写死了 `Django<6`，而且目前没有活跃维护者。所以**用 graphene-django 的平台，Django 只能先停在 5.2 LTS**；要上 6.x，要么等上游支持，要么迁到 strawberry-django（0.93 已支持 5.2 / 6.0，自带查询优化器）。
-  - AWS Lambda 的 `python3.12`–`python3.14` 运行时在支持期内，`python3.15` 计划 2026-11 上线；`python3.11` 计划 2027-06 弃用。
+- **第三方生态以打开过的发布页为准**，见 `04-Agent架构/11-外部事实出处.md` §21：
+  - DRF 3.18.0（2026-08-07）去掉 Django 4.2、5.0、5.1，并加入 6.1。发布说明没有逐条写仍支持 5.2 和 6.0。
+  - PyPI 上 graphene-django 3.2.3 的依赖是 `Django>=3.2`，没有 `Django<6`。标签日期是 2025-03-13。主分支 `setup.py` 里的 `<6` 不是这一版的发布元数据。
+  - strawberry-django 的版本和 Django 范围待核。
+  - 打开的 Lambda 页是中国区文档：`python3.12`–`python3.14` 在支持表里，`python3.15` 是公开预览，目标月写 2026-11。全球商用区页面和 `python3.11` 的弃用月没有打开。
 - 结论：2026 年下半年，一个"Python 3.8 + Django 3.2 / 4.2"的平台，合理的升级目标通常是 **Python 3.12 / 3.13 + Django 5.2 LTS**。
 
 ### 9.2 请求生命周期与中间件
@@ -781,7 +784,7 @@ class Migration(migrations.Migration):
 Python 3.8 + Django 3.2
   → Python 3.8 + Django 4.2      （先在旧 Python 上升 Django，修掉 3.2→4.0→4.1→4.2 的弃用项）
   → Python 3.12 + Django 4.2     （换运行时；C 扩展依赖在这一步最容易出问题）
-  → Python 3.12 + Django 5.2 LTS （注意 graphene-django 等依赖的上限）
+  → Python 3.12 + Django 5.2 LTS （第三方上限以 `04-Agent架构/11-外部事实出处.md` §21 为准，不要把 graphene-django 3.2.3 说成 `Django<6`）
   → Python 3.13 + Django 5.2     （可选，Lambda / 镜像同步切换）
 ```
 
@@ -894,8 +897,8 @@ async def chat_stream(request):
 8. **ECS Fargate、ECS on EC2、Lambda 怎么选？** 见 9.7 的表：长期运行的 Web 服务用 Fargate；需要特殊机型、规模大想压低成本用 EC2；事件驱动、短时、流量起伏大用 Lambda；超过 15 分钟的任务用 ECS 任务或 Batch。
 9. **ECS 扩容后 RDS 连接数被打满，怎么办？** 先算总连接数：任务数 × worker 数 × 每个 worker 的连接数；短期调小 `CONN_MAX_AGE` 或 worker 数、限制扩容上限；根本办法是加 RDS Proxy 或 PgBouncer；Lambda 侧用预留并发限制。
 10. **SQS 触发的 Lambda，一批 10 条消息里有 1 条处理失败，会发生什么？怎么避免重复处理？** 默认整批重试，已经成功的 9 条也会被重复处理。开启 `ReportBatchItemFailures` 只返回失败的那条；处理逻辑做幂等（9.7 的 DynamoDB 条件写入）；多次失败的消息进入死信队列，配告警。
-11. **平台要从 Python 3.8 + Django 3.2 升级，你会怎么做？** 讲 9.9 的路线和六个步骤：盘点依赖 → 测试安全网 → 自动化改写 → 弃用警告清零 → 运行时切换并灰度 → 观察指标、可回滚。要主动说出"Django 4.2 是中转站"和"graphene-django 限制 Django <6，所以目标是 5.2 LTS"。
-12. **为什么不直接升级到最新的 Django 6.1？** 先看生态约束：graphene-django 还不支持 Django 6；DRF、Celery、django-storages 等也要逐个确认。再看支持周期：5.2 LTS 安全支持到 2028-04，6.1 只到 2027-12。对平台型系统，LTS 版本的维护成本更低；等依赖都支持了，再评估是否升到下一个 LTS。
+11. **平台要从 Python 3.8 + Django 3.2 升级，你会怎么做？** 讲 9.9 的路线和六个步骤：盘点依赖 → 测试安全网 → 自动化改写 → 弃用警告清零 → 运行时切换并灰度 → 观察指标、可回滚。要主动说出 Django 4.2 是中转站。不要说 graphene-django 3.2.3 把 Django 限制在 6 以下；PyPI 上这一版是 `Django>=3.2`。
+12. **为什么不直接升级到最新的 Django 6.1？** 先逐个确认 DRF、Celery、django-storages 和 GraphQL 库，不要凭记忆说 graphene-django 不支持 Django 6。5.2 LTS 的延长支持写到 2028-04，见 `04-Agent架构/11-外部事实出处.md` §21。6.1 的支持截止月没有在那一节打开，不要报 2027-12。对平台型系统，LTS 的维护成本通常更低；等依赖都核对过，再评估是否升到下一个版本。
 13. **数据库迁移怎么做到零停机？** 用扩展 → 迁移 → 收缩分多次发布；每个迁移都要兼容上一版代码；大表回填分批进行，并设置 `atomic = False`；PostgreSQL 建索引用 `CONCURRENTLY`；迁移用一次性任务在部署前执行，不放在容器入口命令里。
 14. **Django 在 ASGI 下用 `async def` 视图，一定更快吗？** 不一定。ORM 的异步接口底层仍在线程里执行；链路上只要有同步中间件，每个请求都会多几次线程切换。异步的收益主要在调用外部 HTTP（例如大模型、第三方接口）和长连接流式场景；纯 CRUD 用同步视图配合足够的 worker 就够了。
 
@@ -907,7 +910,7 @@ async def chat_stream(request):
 
 | 类别 | 要背下来的数字和结论 |
 |---|---|
-| 版本 | Django 5.2 LTS 支持到 2028-04，6.1 到 2027-12；graphene-django 3.2.3 限定 `Django<6`；DRF 3.18 要求 Django ≥5.2、Python ≥3.10；Python 3.8 / 3.9 / 3.10 已分别于 2024-10 / 2025-10 / 2026-10 停止安全更新 |
+| 版本 | Django 5.2 LTS 延长支持到 2028-04。6.1 的支持截止月待核。graphene-django 3.2.3 在 PyPI 上是 `Django>=3.2`，没有 `Django<6`。DRF 3.18.0 去掉 4.2、5.0、5.1 并加入 6.1，没有逐条写仍支持 5.2 和 6.0。出处在 `04-Agent架构/11-外部事实出处.md` §21 |
 | Lambda | 最长 15 分钟；内存 128 MB–10 GB；同步调用的请求和响应各 6 MB；默认每个区域 1000 并发，单个函数每 10 秒最多新增 1000 个执行环境；异步调用失败默认再重试 2 次 |
 | SQS + Lambda | 可见性超时至少是函数超时的 6 倍；超过 `maxReceiveCount` 进死信队列；开启 `ReportBatchItemFailures` |
 | API Gateway | 账号级默认 10,000 RPS、突发 5,000；REST API 集成超时默认上限 29 秒（区域 / 私有 API 可以申请提高），HTTP API 30 秒；请求体最大 10 MB；Lambda 授权器的结果默认缓存 300 秒 |
@@ -1621,7 +1624,7 @@ server {
 - **背景**：为什么必须做。例如 Python 3.8 停止安全更新、安全扫描不通过、依赖卡住升级、性能瓶颈。
 - **目标**：要量化。例如零停机、对外接口零破坏、P99 不劣化。
 - **方案**：升级路线、兼容策略、测试安全网、灰度方式；方案先写设计文档（背景、方案对比、接口定义、迁移计划、风险与回滚），评审通过后再动手。这正好对应 JD 里"实现前与团队充分沟通"。
-- **最难的问题**：准备 1–2 个能讲 5 分钟的。例如某个 C 扩展没有新版本的 wheel；graphene-django 的版本上限决定了 Django 只能升到 5.2；pytz 换成 zoneinfo 后，历史数据的时间出现差异。
+- **最难的问题**：准备 1–2 个能讲 5 分钟的。例如某个 C 扩展没有新版本的 wheel；升级前逐个核对 GraphQL 和 DRF 的依赖，而不是凭记忆说 graphene-django 把 Django 卡在 5.2；pytz 换成 zoneinfo 后，历史数据的时间出现差异。
 - **结果**：用数字说话。
 - **复盘**：如果重做会怎么改。
 
