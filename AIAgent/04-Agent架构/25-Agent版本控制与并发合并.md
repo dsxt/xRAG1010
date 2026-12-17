@@ -243,14 +243,13 @@ GitHub 官方对 [merge queue](https://docs.github.com/en/repositories/configuri
 
 ### 6.2 Patch Envelope 至少包含什么
 
+`base_version`、`parent_ids`、`content_hash`、`evidence_refs` 和 `writer_id` 以 `05-架构契约.md` 附录 B.13 为准。`actor_id` 就是 `writer_id`，`result_version` 就是 `version`。下表只留补丁自己的列。
+
 | 字段 | 用途 |
 | --- | --- |
-| `change_id`、`actor_id`、`idempotency_key` | 去重与审计 |
-| `base_version`、`parent_ids` | 确定共同祖先和并发关系 |
+| `change_id`、`idempotency_key` | 对象主键和重试去重 |
 | `preconditions` | 文件 hash、目录版本、工具 / Schema 版本 |
 | `operations` | create / patch / delete / rename，明确操作语义 |
-| `evidence` | 局部测试、lint、评审、来源与风险等级 |
-| `result_version`、`content_hash` | 不可变寻址和后续复现 |
 | `resolution_provenance` | 自动合并、AI 提案、人工修改分别来自哪里 |
 | `validation_watermark` | 通过的是哪个最终组合和哪套测试 |
 
