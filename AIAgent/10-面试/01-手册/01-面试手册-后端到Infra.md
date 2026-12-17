@@ -26,25 +26,25 @@
 
 # 〇、技术版本速查
 
-> 口径日期以文首 2026-12-17 为准。下表是 2026-11-17 核对过的状态，这一轮没有逐行重核。正文各节有展开。表里没有链到 `04-Agent架构/11-外部事实出处.md` 的行，仍按该文第 6 节待核，不当口径。
+> 口径日期以文首 2026-12-17 为准。下表在 2026-12-17 按发布页重核。链接在 `04-Agent架构/11-外部事实出处.md` 第 21 节。标待核的格子不当口径。第 51 节的百分比仍是占位例题。
 
-| 领域 | 当前状态 | 面试时要能说出的影响 |
-|---|---|---|
-| Python | 3.15（2026-10）：lazy import（PEP 810）、`frozendict`、默认 UTF-8、free-threaded 稳定 ABI（abi3t）；3.14 起 free-threaded 构建官方支持（仍可选）、注解默认延迟求值 | CLI/Agent 冷启动可用 lazy import；CPU 密集的预处理（分词、切片、JSON 解析）可以开始评估多线程 |
-| FastAPI 栈 | FastAPI 0.163（已不支持 3.10，要求 ≥3.11，新增 `Depends(max_concurrency=...)`）、Pydantic 2.14、SQLAlchemy 2.1 | 依赖级并发上限可直接用来保护 LLM/向量库调用 |
-| Django 栈 | Django 6.1（2026-08，Python 3.12–3.15，`fetch_mode()`、数据库级 `on_delete`）；5.2 LTS 支持到 2028-04；DRF 3.18（Django 5.2–6.1）；graphene-django 3.2.3 仍限定 `Django<6` 且缺少维护者，替代方案是 strawberry-django | 用 graphene 的平台升级目标是 Python 3.12+ + Django 5.2 LTS；Python 3.8–3.10 均已停止安全更新（9.1、9.9） |
-| AWS 计算 | Lambda 运行时 `python3.12`–`python3.14`（`python3.15` 计划 2026-11），SnapStart 支持 Python，新增 Durable Functions 和 Managed Instances；ECS 原生蓝绿 / 线性 / 金丝雀部署，Express Mode 一键建服务 | Django 主站放 ECS Fargate，事件驱动的短任务放 Lambda（9.7） |
-| LangChain / LangGraph | LangChain 1.5（要求 Python ≥3.11）：`create_agent` + middleware 取代 `create_react_agent`；`AgentExecutor`、旧 Chain 移到 `langchain-classic`；LangGraph 1.x 的 StateGraph / checkpointer / `interrupt` / `Command` / `Send` 不变 | 面试别再讲 AgentExecutor；讲 middleware（HITL、摘要、模型路由、工具调用限制） |
-| 微软系 | Microsoft Agent Framework 1.0 GA（2026-04，Python/.NET），合并 Semantic Kernel 与 AutoGen；AutoGen 进入维护模式 | 多 Agent 编排选型时提它，而不是 AutoGen 0.4 |
-| Agent 协议 | MCP 2026-07-28 稳定版（2026-07-28 发布，无状态核心）；A2A 1.0.0（2026-03-12，签名 Agent Card、多租户、gRPC/HTTP/JSON-RPC 绑定）；AG-UI 1.0（2026-09，Agent ↔ 前端）；MCP、A2A、Agent Skills 都归入 Linux 基金会下的 AAIF | 三层协议：Agent↔工具（MCP）、Agent↔Agent（A2A）、Agent↔UI（AG-UI）。AAIF 归属 2026-12-16 未复核 |
-| OpenAI 接口 | Responses API 为新项目推荐接口；Assistants API 已于 2026-08-26 下线（迁移到 Responses + Conversations）；GPT-5.4 起 Chat Completions 在 `reasoning_effort≠none` 时不支持工具调用 | 网关要同时兼容 Chat Completions 与 Responses 两种协议 |
-| 开源模型 | Qwen3.8 系列（27B 为 Apache-2.0，Gated DeltaNet 线性注意力与全注意力 3:1 混合）、DeepSeek V4.1（MIT，1M 上下文）、Kimi K3.1、GLM-5.3（稀疏 + 线性混合注意力）、MiniMax-M3.1 | 混合注意力 / 稀疏注意力让 KV Cache 公式和长上下文成本都变了（见 31.3、32.6） |
-| 推理框架 | vLLM 0.29（Model Runner V2 默认、`vllm serve`）；SGLang 0.5.23（`sglang serve`，镜像 CUDA 13） | 启动命令、PD 分离、EPD（多模态编码分离）是高频追问 |
-| K8s / AI Infra | K8s 1.36：DRA 已 GA，可分区设备、按容量消费、设备污点为 Beta 默认开启；CNCF AI 一致性要求 DRA 与 gang 调度；Gateway API Inference Extension（InferencePool v1）+ llm-d（CNCF Sandbox） | GPU 调度从 device plugin 计数转向 DRA；推理流量按 KV/队列感知路由 |
-| 中间件 | MySQL 8.0 已于 2026-04 EOL，升级目标 8.4 LTS / 9.7 LTS；Redis 8.4 `FT.HYBRID` 混合检索、8.6 Stream 幂等写入；Kafka 4.x 仅 KRaft，4.2 起 share group（队列语义）生产可用 | 传统中间件都在补 AI 能力：向量、混合检索、任务队列语义 |
-| 可观测性 | OTel GenAI 语义约定：`gen_ai.system` 已改为 `gen_ai.provider.name`；2026-06 起 GenAI 约定迁到独立仓库 `semantic-conventions-genai` | 埋点字段名要跟上，否则 Langfuse/Phoenix 等后端对不上 |
-| 硬件 | B300（288GB HBM3e）、Rubin（HBM4）；国内 H20 仍可买，H200 已获准个案出口；昇腾 910C、950PR，950DT（144GB、4TB/s）2026 Q4 上市 | 国产卡适配（vLLM-Ascend、MindIE）是国内岗位常见要求 |
-| 安全合规 | OWASP Agentic Top 10（2026 版，ASI01–ASI10）；修订后的《网络安全法》2026-01-01 施行，新增 AI 条款；生成式 AI 服务区分"备案"（自研/微调模型）与"登记"（调用已备案模型）；2026-04 起"清朗"专项整治应备未备 | 做 Agent 产品要能讲清工具越权、记忆投毒和上线合规流程 |
+| 领域 | 当前状态 | 面试时要能说出的影响 | 出处 |
+|---|---|---|---|
+| Python | 3.15.0 于 2026-10-09 发布：PEP 810 惰性导入、`frozendict`、默认 UTF-8、自由线程稳定 ABI `abi3t`。3.14 起自由线程构建官方支持但仍可选，注解默认延迟求值 | CLI/Agent 冷启动可用惰性导入；CPU 密集的预处理可以开始评估多线程 | `11` 第 21 节 |
+| FastAPI 栈 | 0.163.0（2026-11-14）要求 Python ≥3.11，并加入 `Depends(max_concurrency=...)`。去掉 3.10 写在 0.162.6。Pydantic 2.14.0 是 2026-10-08，打开列表时最新是 2.14.4。SQLAlchemy 2.1.0 是 2026-09-24。这三件不是同一个发布说明里的一行 | 依赖级并发上限可用来保护模型或向量库调用。版本号不要说成 FastAPI 自带钉死了后两家 | `11` 第 21 节 |
+| Django 栈 | 6.1 发布说明日期是 2026-08-05。支持 Python 3.12–3.14，6.1.3 起含 3.15。有 `fetch_mode()` 和数据库级 `on_delete`。5.2 LTS 延长支持到 2028-04，主流支持已在 2025-12-03 结束。DRF 3.18.0（2026-08-07）去掉 4.2、5.0、5.1 并加入 6.1。PyPI 上 graphene-django 3.2.3 只写 `Django>=3.2`，没有 `Django<6`。strawberry-django 待核 | 用 graphene 3.2.3 不能从 PyPI 元数据推出它拒绝 Django 6。DRF 是否仍支持 5.2，发布说明没有逐条写 | `11` 第 21 节 |
+| AWS 计算 | 打开的是中国区文档：`python3.12` 到 `python3.14` 在支持表里，`python3.15` 是公开预览，目标月写 2026-11。SnapStart、Durable Functions、Managed Instances、ECS 蓝绿和 Express Mode 待核 | 不要把中国区预览说成全球区已经提供 `python3.15` | `11` 第 21 节 |
+| LangChain / LangGraph | `langchain` 1.5.0（2026-11-11）要求 Python ≥3.11。迁移页用 `create_agent` 代替 `create_react_agent`，旧 Chain 放到 `langchain-classic`。`AgentExecutor` 这个类名是否在 classic 包里，待核。LangGraph 1.x 的 StateGraph、checkpointer、`interrupt`、`Command`、`Send` 是否不变，待核 | 新项目讲 `create_agent` 和 middleware。没打开的 API 名单不要背成事实 | `11` 第 21 节 |
+| 微软系 | Agent Framework 1.0 的博文是 2026-04-03，.NET 与 Python，写把 Semantic Kernel 与 AutoGen 收进这一个 SDK。这篇没有写 AutoGen 已进入维护模式 | 选型可以提 1.0。维护模式仍只见第 2 节的二手来源 | `11` 第 21 节；维护模式见第 2 节 |
+| Agent 协议 | MCP `2026-07-28` 与 A2A 1.0.0（2026-03-12）见第 1 节。AG-UI 1.0 的博文是 2026-09-30。AAIF 于 2025-12-09 成立，公告项目是 MCP、goose、AGENTS.md。A2A 和 Agent Skills 是否已转入，待核 | 三层协议仍可按工具、Agent、界面来讲。AAIF 的项目名单以公告为准 | `11` 第 1 节和第 21 节 |
+| OpenAI 接口 | 新项目用 Responses。Assistants API 于 2026-08-26 停服，迁移到 Responses 和 Conversations。自 GPT-5.4 起，Chat Completions 在 `reasoning_effort` 不是 `none` 时不支持工具调用 | 网关要能接 Chat Completions 和 Responses。带工具又要推理时走 Responses | `11` 第 21 节 |
+| 开源模型 | Qwen3.8、DeepSeek V4.1、Kimi K3.1、GLM-5.3、MiniMax-M3.1 的许可证、上下文和注意力结构，这一轮没有打开发布页，待核 | 不要用这行的模型名回答许可证或上下文长度 | `11` 第 6 节 |
+| 推理框架 | 2026-12-17 打开的标签是 vLLM 0.35.0（2026-12-08）和 SGLang 1.0.0（2026-12-04）。0.29 与 0.5.23 不是这次打开的最新标签，特性待核 | 启动命令和版本以第 18 节为准 | `11` 第 18 节 |
+| K8s / AI Infra | 核心 DRA 自 1.34 起 GA。1.36 里可分区设备、按容量消费、设备污点是 Beta 且默认开启；优先列表在 1.36 为 GA。CNCF AI 一致性、Gateway API Inference Extension、llm-d 待核 | GPU 调度可以讲 DRA。后三件没有打开，不要说成已经要求 | `11` 第 21 节 |
+| 中间件 | MySQL 8.0 随 8.0.46 在 2026-04 到达 EoL，升级目标写的是 8.4 LTS 或 Innovation。9.7 有发布说明，该页没有写 LTS。Redis 8.4 有 `FT.HYBRID`，8.6 的 Stream 可用 `IDMP` 幂等写入。Kafka 4.0 只剩 KRaft，4.2.0 起 share group 为 production-ready | 向量和队列语义要报版本。不要把 9.7 说成 LTS | `11` 第 21 节 |
+| 可观测性 | v1.37.0（2025-08-25）把 `gen_ai.system` 改名为 `gen_ai.provider.name`。v1.42.0（2026-06-12）把 GenAI 约定迁到独立仓库 | 埋点字段名要跟上，否则后端对不上 | `11` 第 21 节 |
+| 硬件 | B300、Rubin、H20、H200、昇腾 910C、950PR、950DT 的容量和出口状态，这一轮没有打开厂商页，待核 | 不要用这行报显存或带宽 | `11` 第 6 节 |
+| 安全合规 | OWASP Agentic Top 10 2026 见第 16 节。网络安全法修改决定自 2026-01-01 施行，新增的第二十条写支持人工智能研究和安全监管。备案与登记的区分、2026-04 清朗专项，待核 | 能讲工具越权和上线前要查哪一条法律。没打开的专项不要背日期 | `11` 第 16 节和第 21 节 |
 
 
 ---
