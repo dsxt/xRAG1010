@@ -128,3 +128,11 @@ DispatcherServlet
 - `后端基础/传统后端-Java.md` 第 5 章（开发框架）：容器怎么把应用拉起来、请求怎么走到方法、事务代理。
 - 事务与幂等的生产口径：`04-Agent架构/16-口径总表.md` §7。
 - Spring AI 与 Agent 的边界：`04-Agent架构/`、`07-安全与权限/`。
+
+## 依据
+
+以下页面于 2026-12-17 核对。
+
+- Spring Framework 文档：<https://docs.spring.io/spring-framework/reference/index.html>
+- 声明式事务：<https://docs.spring.io/spring-framework/reference/data-access/transaction.html>
+- Spring Boot 文档：<https://docs.spring.io/spring-boot/reference/index.html>

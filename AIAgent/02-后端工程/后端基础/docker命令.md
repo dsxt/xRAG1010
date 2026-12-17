@@ -1,26 +1,49 @@
-# Docker
+# 本机环境命令
 
-## 查看显卡信息：
+> 口径：2026-12-16。性质：阅读笔记。这是一台机器上的命令便签，不是通用教程。
+> 口令用环境变量占位，不把可用口令写进库。内网地址、本机路径和镜像加速地址都是示例，标了风险。
+
+## 1. GPU 监控
+
+AMD 显卡。命令只在装了对应驱动的机器上有用。
+
+```bash
 amd-smi static
-
-## 动态监控
 amd-smi monitor -q
-按 Ctrl + C 可以退出监控界面
+```
 
-## 创建并激活虚拟环境
+`monitor` 用 Ctrl+C 退出。
+
+## 2. Python 虚拟环境
+
+给上面的显卡检查脚本单独用一个环境，不装进系统 Python。
+
+```bash
 python3 -m venv ~/amdsmi-venv
 source ~/amdsmi-venv/bin/activate
 python check_gpu.py
-## 退出
 deactivate
+```
 
-## 开机启动docker
-docker compose up -d 
+本机解析一份 PDF 的示例命令。路径是这台机器上的，换机器要改：
 
-## 本地使用mineru
+```bash
 mineru -p D:\python\doc\hak180产品安全手册.pdf -o D:\python\output --backend pipeline
+```
 
-## 权限文件
+## 3. Docker 引擎
+
+后台拉起当前目录的编排：
+
+```bash
+docker compose up -d
+```
+
+用编辑器打开编排文件：`code docker-compose.yml`。
+
+镜像加速写在守护进程配置里。下面这几条是第三方镜像站，可能失效，也可能被换成别的内容。只在这台机器上用过，不作为默认源。
+
+```bash
 sudo tee /etc/docker/daemon.json <<-'EOF'
 {
   "registry-mirrors": [
@@ -32,19 +55,25 @@ sudo tee /etc/docker/daemon.json <<-'EOF'
   ]
 }
 EOF
+```
 
-## 普通文件
-code docker-compose.yml
+## 4. Windows 端口转发
 
-## powershell里
-循环配置端口转发（目标 IP 为你刚才查到的 192.168.3.17）
+把 Windows 上的端口转到另一台内网机器。`192.168.3.17` 是当时那台机器的地址，不是固定值。`listenaddress=0.0.0.0` 会让这些端口对这台 Windows 能连到的网络开放，用完应删掉对应规则。
+
+```powershell
 $ports = @(7000, 9000, 9002, 9003, 19530, 9091, 27017)
 foreach ($port in $ports) {
     netsh interface portproxy add v4tov4 listenport=$port listenaddress=0.0.0.0 connectport=$port connectaddress=192.168.3.17
-    Write-Host "已将 Windows 端口 $port 转发至 192.168.3.17:$port" -ForegroundColor Green
+    Write-Host "已将 Windows 端口 $port 转发至 192.168.3.17:$port"
 }
+```
 
-## gpu版本备份
+## 5. Milvus GPU 编排
+
+一份 GPU 版 Milvus 的编排备份。风险：`seccomp:unconfined` 关掉了容器的系统调用过滤；`/dev/kfd` 和 `/dev/dri` 把 GPU 设备交给容器；`/root/milvus` 是宿主机路径；19530 和 9091 发布到宿主机。口令不写死，运行前在环境里设置 `MINIO_ACCESS_KEY` 和 `MINIO_SECRET_KEY`。
+
+```yaml
 services:
   etcd:
     container_name: milvus-etcd
@@ -67,8 +96,8 @@ services:
     container_name: milvus-minio
     image: minio/minio:RELEASE.2023-03-20T20-16-18Z
     environment:
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
     ports:
       - "9003:9001"
       - "9002:9000"
@@ -86,7 +115,7 @@ services:
     image: milvusdb/milvus:v2.5.5-gpu
     command: ["milvus", "run", "standalone"]
     security_opt:
-    - seccomp:unconfined
+      - seccomp:unconfined
     environment:
       ETCD_ENDPOINTS: etcd:2379
       MINIO_ADDRESS: minio:9000
@@ -108,7 +137,7 @@ services:
     depends_on:
       - "etcd"
       - "minio"
-      
+
   attu:
     container_name: milvus-attu
     image: zilliz/attu:v2.5.10
@@ -127,3 +156,4 @@ services:
 networks:
   default:
     name: milvus
+```

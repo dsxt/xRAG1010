@@ -160,3 +160,11 @@ prepare（redo 落盘，标记 prepare）
 - `后端基础/传统后端-Go.md` 第 1 章（MySQL）：索引、事务、隔离与锁、复制与高可用、SQLAlchemy / GORM / MyBatis 与连接、分库分表。
 - `后端基础/传统后端-Java.md` 第 1 章、`后端基础/传统后端-Python.md` 第 1 章：同一套机制的三语言落地。
 - `06-容错与降级.md`（锁与超时）、`08-消息队列与幂等.md`（发件箱与唯一约束）。
+
+## 依据
+
+PostgreSQL 的页面于 2026-12-17 打开。MySQL 8.4 手册对本次请求返回 403，下面仍是官方手册路径。
+
+- MySQL 8.4 EXPLAIN：<https://dev.mysql.com/doc/refman/8.4/en/explain.html>
+- InnoDB 锁：<https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html>
+- PostgreSQL MVCC：<https://www.postgresql.org/docs/current/mvcc.html>

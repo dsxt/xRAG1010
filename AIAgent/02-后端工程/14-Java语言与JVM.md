@@ -162,3 +162,11 @@
 - `后端基础/传统后端-Java.md` 第 4 章（操作系统与 JVM）：可见性与锁、线程池、类加载、磁盘 IO 与零拷贝。
 - Go 侧对照：`16-Go运行时深挖.md`。
 - 面经里这一组的出现频率见 `10-面试/05-面经/00-面经索引.md`。
+
+## 依据
+
+以下页面于 2026-12-17 核对。
+
+- HashMap：<https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html>
+- 虚拟线程（JEP 444）：<https://openjdk.org/jeps/444>
+- 垃圾回收调优导论：<https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html>
