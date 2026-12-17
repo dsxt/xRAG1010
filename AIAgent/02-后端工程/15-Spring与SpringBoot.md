@@ -104,7 +104,7 @@ DispatcherServlet
 | `@Tool` / `ToolCallback` | 把 Java 方法暴露成模型可调用的工具 |
 | `VectorStore` | 向量库抽象 |
 
-**边界**：Spring AI 管的是**模型调用与工具接入**，不管 Agent 的状态机、幂等、预算、审批——那些仍在 `04-Agent架构/` 的生产口径里。不要把「接上 Spring AI」当成「做出了生产级 Agent」。
+**边界**：Spring AI 管的是**模型调用与工具接入**，不管 Agent 的状态机、幂等、预算、审批——那些仍在 `04-Agent架构/` 的生产口径里。不要把「接上 Spring AI」当成「做出了生产级 Agent」。面经里 Spring AI 2.0 的组件名和与 Spring Boot 的版本关系未核，不写进这张表。
 
 ## 7. 常见坑
 
