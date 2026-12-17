@@ -219,3 +219,19 @@ Palantir 强调动作，Databricks 和 Snowflake 这次公开材料更强调上�
 - RJL Solutions，Richard White，2026-11-11：<https://rjlsol.com/insights/viewpoints/who-signs-off-what-the-data-means>
 - Palantir Foundry Ontology 产品页；Shyam Sankar 访谈，Stratechery，公开转载 2026-10-29。
 - Erik LaRochelle，Snowflake 与 Palantir 的对照：<https://eriklarochelle.ai/insights/snowflake-and-palantir/>
+
+---
+
+## 由深度指南并入
+
+> 由 `22-Agent应用开发深度指南.md` 并入。公开产品的时间线和出处以上文为准。
+
+## P2｜业务建模与动作约束
+
+- 文档 RAG 回答「规则是什么」；业务本体回答「能做什么、谁有权做」
+- 四步：对象（订单、工单）→ 关系 → 动作（退款、改单）→ 规则（金额上限、审批）
+- 落地：动作先过规则引擎再执行，越权在模型之外拦截；规则不只写在 prompt 里
+- 适用：强流程、强权限业务；简单问答不需要
+- 版本化：本体更新时，进行中的会话锁定旧版本
+
+---
