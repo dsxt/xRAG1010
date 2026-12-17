@@ -1,7 +1,7 @@
 # Harness 拆解：DeepSeek 的插件内核与单一事实源
 
 > 口径：2026-12-11。
-> 来源：由原 `09-方法论/拆解agent系列.md` 的视频转写整理，仓库入口为 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)。**原稿没有视频 URL、源码日期和 commit；下文涉及的实现细节均未按固定版本复核，只能作为读源码和设计评审的线索，不作为生产事实或当前版本承诺。**
+> 来源：由原拆解系列的视频转写整理，仓库入口为 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)。**原稿没有视频 URL、源码日期和 commit；下文涉及的实现细节均未按固定版本复核，只能作为读源码和设计评审的线索，不作为生产事实或当前版本承诺。**
 > 定位：解释一种“全插件化 Harness”的结构。企业生产行为仍以 `01-请求全流程.md`、`04-生产架构.md` 和 `16-口径总表.md` 为准。
 
 ## 1. 先看整体：两类主干，五个模块
