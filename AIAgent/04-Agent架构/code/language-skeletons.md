@@ -341,7 +341,7 @@ func Enqueue(ctx context.Context, store TaskStore, tenantID, idemKey string, pay
 
 这段骨架与 6.1 前半同属 `package gateway`。`errors` 已在前段 import。`errNoIdempotencyKey` 也在前段。`uuid.NewSHA1` 来自已引用的 `github.com/google/uuid`。
 
-`RunSync` 在 `admit` 之后调用 `admitPolicy`。`execution_mode=async` 走 `writeQueued`，不转发到编排的同步 URL。策略入口超时短于整次请求。失败时写操作和只读问答都不再往下走：两者的对外码都是 `policy_unavailable`。只读额外带上事先写好的 `ReadDegrade`，不调用模型现编。判定见《agent全流程》第 6.3 节。入口 `ALLOW` 不等于工具放行。
+`RunSync` 在 `admit` 之后调用 `admitPolicy`。`execution_mode=async` 走 `writeQueued`，不转发到编排的同步 URL。策略入口超时短于整次请求。失败时写操作和只读问答都不再往下走：两者的对外码都是 `policy_unavailable`。只读额外带上事先写好的 `ReadDegrade`，不调用模型现编。判定见`01-请求全流程.md`第 6.3 节。入口 `ALLOW` 不等于工具放行。
 
 ### 6.2 Go 模型网关：分类、熔断、切换
 
@@ -501,7 +501,7 @@ pub async fn run_registered_tool(binary: &str, stdin_json: &[u8], limit: Duratio
 }
 ```
 
-`tool_timeout` 和 `tool_failed` 是沙箱和编排之间的进程内字符串。编排按《agent全流程》第 5.4 节决定重试或查幂等键，并选用 `16-口径总表.md` §1 的状态。它们不进入第 6.11 节。stdin 的字段见第 4.1 节。
+`tool_timeout` 和 `tool_failed` 是沙箱和编排之间的进程内字符串。编排按`01-请求全流程.md`第 5.4 节决定重试或查幂等键，并选用 `16-口径总表.md` §1 的状态。它们不进入第 6.11 节。stdin 的字段见第 4.1 节。
 
 配套限制放在运行环境里，缺一项就不算隔离：非 root、只读根文件系统、独立临时目录、出网域名白名单、内存上限、CPU 配额、进程数上限。超时只解决「跑太久」，内存或进程数打满时会先拖垮宿主机。调用方不能指定沙箱 ID，服务端把它绑到已认证的用户和线程。把 Docker 套接字挂进网关等于把宿主机根权限交给容器。
 
@@ -609,7 +609,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 
 class TaskState(str, Enum):
-    """与《agent全流程》第 4.1 节同一套。本函数只推动其中一部分。"""
+    """与`01-请求全流程.md`第 4.1 节同一套。本函数只推动其中一部分。"""
 
     QUEUED = "queued"
     RUNNING = "running"
@@ -705,7 +705,7 @@ async def cancelled(redis, task_id: str) -> bool:
     return flag in (b"1", "1")
 ```
 
-Worker 每进入下一步先读取消标记，避免用户已经离开，工具还在继续写数据。崩溃之后以数据库和业务唯一约束为准，见《agent全流程》第 4.6 节。领取 pending 消息的是 Python Worker，网关不领。
+Worker 每进入下一步先读取消标记，避免用户已经离开，工具还在继续写数据。崩溃之后以数据库和业务唯一约束为准，见`01-请求全流程.md`第 4.6 节。领取 pending 消息的是 Python Worker，网关不领。
 
 ### 6.7 Python RAG：切片、融合、上下文、Recall@K
 
@@ -900,7 +900,7 @@ def uses_model_failover(target: str) -> bool:
 
 ### 6.11 统一错误码：Go 返回，TS 展示，Python 复用
 
-接入网关、模型网关、策略层和前端使用同一组字符串，不要各自发明。含义见《agent全流程》第 0.2 节。
+接入网关、模型网关、策略层和前端使用同一组字符串，不要各自发明。含义见`01-请求全流程.md`第 0.2 节。
 
 ```go
 package apierr
@@ -964,7 +964,7 @@ export function showError(code: ErrorCode): string {
 }
 ```
 
-对外 `error` 只用本节常量，与 `16-口径总表.md` §3 同一组。触发与落库在《agent全流程》第 0.2 节。`pre_check` 的 `reason` 是策略内部原因，不原样写入 `error`。`DENY` 映射为 `policy_denied`，`REQUIRE_APPROVAL` 映射为 `waiting_approval`。体长、非法 JSON、编排连不上、缺幂等键、模型 400，都没有新的对外码。前端只展示码和说明。**对外码的唯一权威出处是 `16-口径总表.md` §3**；本节 Go 常量必须与它一致，改定义必须同时改常量。契约测试同时核对三件事：Go 常量、`ERROR_CODES`、`ERROR_TEXT` 的键集合相同，并且与 `16-口径总表.md` §3 的码集合相同。缺一条展示文案时测试失败。
+对外 `error` 只用本节常量，与 `16-口径总表.md` §3 同一组。触发与落库在`01-请求全流程.md`第 0.2 节。`pre_check` 的 `reason` 是策略内部原因，不原样写入 `error`。`DENY` 映射为 `policy_denied`，`REQUIRE_APPROVAL` 映射为 `waiting_approval`。体长、非法 JSON、编排连不上、缺幂等键、模型 400，都没有新的对外码。前端只展示码和说明。**对外码的唯一权威出处是 `16-口径总表.md` §3**；本节 Go 常量必须与它一致，改定义必须同时改常量。契约测试同时核对三件事：Go 常量、`ERROR_CODES`、`ERROR_TEXT` 的键集合相同，并且与 `16-口径总表.md` §3 的码集合相同。缺一条展示文案时测试失败。
 
 追踪同时带 W3C `traceparent` 和 `X-Trace-Id`。网关只收到其中一个时，生成另一个再往下传。日志、队列和策略调用沿用这一对，不另起一套请求号。
 
@@ -980,7 +980,7 @@ def cache_key(kind: str, tenant_id: str, acl_ver: str, index_ver: str, embed_ver
 
 
 def allow_shared_gen_cache(*, personalized: bool, has_pii: bool, time_sensitive: bool) -> bool:
-    """生成缓存只接受与人、时间和权限无关的答案。禁用条件和失效见《agent全流程》3.4。"""
+    """生成缓存只接受与人、时间和权限无关的答案。禁用条件和失效见`01-请求全流程.md`3.4。"""
     return not personalized and not has_pii and not time_sensitive
 
 
@@ -1079,7 +1079,7 @@ async def ack_after_commit(redis, entry_id: str) -> None:
     await redis.xack(STREAM, GROUP, entry_id)
 ```
 
-任务表是事实来源。认领只看行上的 `lease_owner`、`lease_until`、`lease_version`。本库不设 Redis 租约键；上面若仍有 `try_lock`，那是旧骨架，不进入这条路径。规则见 `28-持久执行选型.md` 和《agent全流程》第 4.5 节。`advance_status` 影响行数为 0 时，这次写入作废，当前 Worker 退出。
+任务表是事实来源。认领只看行上的 `lease_owner`、`lease_until`、`lease_version`。本库不设 Redis 租约键；上面若仍有 `try_lock`，那是旧骨架，不进入这条路径。规则见 `28-持久执行选型.md` 和`01-请求全流程.md`第 4.5 节。`advance_status` 影响行数为 0 时，这次写入作废，当前 Worker 退出。
 
 消费顺序：`next_entry` 得到消息后先读任务行。终态直接 `ack_after_commit`。行上租约仍由别人持有则留下 pending，不执行。可以接手时先 `take_lease`，写操作再查业务幂等键。`ack_after_commit` 放在 `take_lease` 或 `advance_status` 提交成功之后。毒消息写入 `agent:tasks:dead` 后再确认，不 `xadd` 回主队列。每步先读取消标记（见 6.6），再把取消写成任务表上的条件更新。
 

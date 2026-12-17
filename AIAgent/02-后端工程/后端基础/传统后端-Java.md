@@ -2,7 +2,7 @@
 
 > 口径：2026-12-16。除第 4、5 章和依据外，公共部分在 `00-通用机制.md`。性质：阅读笔记。
 
-一份 Java 服务从请求进入到数据落地的知识体系。业务数据以 MySQL 为准，Redis 承担缓存、计数和原子扣减，消息队列承担异步和削峰，网关承担入口的鉴权和限流，容器和 Kubernetes 负责交付。进程用 Spring Boot 3.4 / 3.5 接请求，用 MyBatis 访问数据库，连接池用 HikariCP。运行时的基线是 Java 21；虚拟线程在 `synchronized` 上的行为单独注明 JDK 24 以后的变化。
+一份 Java 服务从请求进入到数据落地的知识体系。业务数据以 MySQL 为准，Redis 承担缓存、计数和原子扣减，Elasticsearch 承担搜索，消息队列承担异步和削峰，网关承担入口的鉴权和限流，容器和 Kubernetes 负责交付。进程用 Spring Boot 3.4 / 3.5 接请求，用 MyBatis 访问数据库，连接池用 HikariCP。运行时的基线是 Java 21；虚拟线程在 `synchronized` 上的行为单独注明 JDK 24 以后的变化。
 
 组件按仍在维护的线来写：MySQL 8.4、Redis 7、Spring Boot 3.5、MyBatis 3、HikariCP、Lettuce、Redisson、Spring Cloud Gateway、Nacos 2、Sentinel、Seata、RocketMQ（4.x Remoting 与 5.x gRPC 两套模型）、Kafka 3、Micrometer Tracing、OpenTelemetry Java。
 
