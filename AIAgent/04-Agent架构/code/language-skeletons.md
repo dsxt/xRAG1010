@@ -1079,9 +1079,9 @@ async def ack_after_commit(redis, entry_id: str) -> None:
     await redis.xack(STREAM, GROUP, entry_id)
 ```
 
-任务表是事实来源。`try_lock` 用 `SET NX PX`，`renew_lease` 用 Lua 核对持有人再延长，用来减少两个 Worker 同时去抢同一行。Redis 键过期之后，以 `lease_version` 为准。`advance_status` 影响行数为 0 时，这次写入作废，当前 Worker 退出。
+任务表是事实来源。认领只看行上的 `lease_owner`、`lease_until`、`lease_version`。本库不设 Redis 租约键；上面若仍有 `try_lock`，那是旧骨架，不进入这条路径。规则见 `28-持久执行选型.md` 和《agent全流程》第 4.5 节。`advance_status` 影响行数为 0 时，这次写入作废，当前 Worker 退出。
 
-消费顺序：`next_entry` 得到消息后先读任务行。终态直接 `ack_after_commit`。租约仍由别人持有则留下 pending，不执行。可以接手时先 `take_lease`，写操作再查业务幂等键。`ack_after_commit` 放在 `take_lease` 或 `advance_status` 提交成功之后。毒消息写入 `agent:tasks:dead` 后再确认，不 `xadd` 回主队列。每步先读取消标记（见 6.6），再把取消写成任务表上的条件更新。规则见《agent全流程》第 4.5 节。
+消费顺序：`next_entry` 得到消息后先读任务行。终态直接 `ack_after_commit`。行上租约仍由别人持有则留下 pending，不执行。可以接手时先 `take_lease`，写操作再查业务幂等键。`ack_after_commit` 放在 `take_lease` 或 `advance_status` 提交成功之后。毒消息写入 `agent:tasks:dead` 后再确认，不 `xadd` 回主队列。每步先读取消标记（见 6.6），再把取消写成任务表上的条件更新。
 
 ### 6.13 审批继续与任务查询
 
