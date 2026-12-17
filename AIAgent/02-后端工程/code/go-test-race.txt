@@ -1,0 +1,8 @@
+2026-12-17 实测
+环境：WSL Ubuntu，gcc 13.3.0，go1.27.5 linux/amd64（官方 go1.27.5.linux-amd64.tar.gz，SHA-256 与 go.dev 发布清单一致）
+目录：AIAgent/02-后端工程/code/
+命令：go test -race -count=1 ./...
+
+go version go1.27.5 linux/amd64
+ok  	xrag/backend/gateway	1.119s
+ok  	xrag/backend/scheduler	1.185s

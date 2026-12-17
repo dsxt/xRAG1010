@@ -513,7 +513,7 @@ def researcher(state) -> Command[Literal["supervisor"]]:
 | AgentScope / Spring AI Alibaba | 多 Agent 消息 / Java 生态 Agent | 阿里开源，国内文档和案例多 | 国内企业、Java 团队 |
 | Dify / Coze / n8n | 可视化工作流 | 低代码 | 业务方自建应用 |
 
-> AutoGen 的维护模式没有官方出处，见 `04-Agent架构/11-外部事实出处.md` §2，面试时不要说成已核实。官方博文只确认 Microsoft Agent Framework 1.0（2026-04-03）把 Semantic Kernel 与 AutoGen 收进同一个 SDK。新项目讲这个 SDK。对照实验可以用 CrewAI，实验结论不升格成生产编排。
+> AutoGen 已于 2026-11-20 归档并停止维护；Microsoft Agent Framework 1.0 于 2026-04-02 GA（.NET / Python），Go 仍为 public preview。官方出处见 `04-Agent架构/11-外部事实出处.md` §2。新项目讲 Agent Framework。对照实验可以用 CrewAI，实验结论不升格成生产编排。
 
 **面试题**
 

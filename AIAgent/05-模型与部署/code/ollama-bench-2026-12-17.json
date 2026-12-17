@@ -1,0 +1,163 @@
+{
+  "timestamp_utc": "2026-12-17T14:19:22.401743+00:00",
+  "url": "http://127.0.0.1:11434/api/generate",
+  "model": "xrag-qwen3-14b:latest",
+  "prompt": "请用三个要点解释什么是检索增强生成，每点一句话。",
+  "options": {
+    "num_ctx": 16384,
+    "num_predict": 64,
+    "temperature": 0
+  },
+  "warmup": {
+    "index": 0,
+    "concurrency": 1,
+    "warmup": true,
+    "wall_s": 0.29058899998199195,
+    "ttft_s": 0.05901039997115731,
+    "chunks": 15,
+    "prompt_eval_count": 26,
+    "prompt_eval_cached_count": 25,
+    "prompt_eval_duration_ns": 30864000,
+    "eval_count": 16,
+    "eval_duration_ns": 230615000,
+    "load_duration_ns": 2055000,
+    "total_duration_ns": 266393900
+  },
+  "summary": {
+    "1": {
+      "requests": 3,
+      "ttft_p50_ms": 34.67860003001988,
+      "ttft_p95_ms": 44.53719997545704,
+      "tpot_p95_ms": 15.4827828125,
+      "aggregate_output_tokens": 192,
+      "wall_s": 3.0574228999903426,
+      "aggregate_output_tokens_per_s": 62.79798584638274,
+      "prompt_eval_cached_ratio": 0.9615384615384616,
+      "batch_wall_s": 3.058832100010477,
+      "batch_output_tokens_per_s": 62.76905489495235
+    },
+    "4": {
+      "requests": 4,
+      "ttft_p50_ms": 1606.853150005918,
+      "ttft_p95_ms": 3022.760730015579,
+      "tpot_p95_ms": 16.1852953125,
+      "aggregate_output_tokens": 256,
+      "wall_s": 4.203621700056829,
+      "aggregate_output_tokens_per_s": 60.89986641674705,
+      "prompt_eval_cached_ratio": 0.9615384615384616,
+      "batch_wall_s": 4.204387899953872,
+      "batch_output_tokens_per_s": 60.88876813740442
+    }
+  },
+  "runs": {
+    "1": [
+      {
+        "index": 0,
+        "concurrency": 1,
+        "warmup": false,
+        "wall_s": 1.0249039999907836,
+        "ttft_s": 0.045632599969394505,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 17294000,
+        "eval_count": 64,
+        "eval_duration_ns": 977647000,
+        "load_duration_ns": 3301500,
+        "total_duration_ns": 1000927600
+      },
+      {
+        "index": 1,
+        "concurrency": 1,
+        "warmup": false,
+        "wall_s": 1.0044321999885142,
+        "ttft_s": 0.02208149991929531,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 16126999,
+        "eval_count": 64,
+        "eval_duration_ns": 980693000,
+        "load_duration_ns": 2681200,
+        "total_duration_ns": 1001873300
+      },
+      {
+        "index": 2,
+        "concurrency": 1,
+        "warmup": false,
+        "wall_s": 1.0280867000110447,
+        "ttft_s": 0.03467860003001988,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 17080000,
+        "eval_count": 64,
+        "eval_duration_ns": 992032000,
+        "load_duration_ns": 3216400,
+        "total_duration_ns": 1014832400
+      }
+    ],
+    "4": [
+      {
+        "index": 0,
+        "concurrency": 4,
+        "warmup": false,
+        "wall_s": 4.203621700056829,
+        "ttft_s": 3.1802571000298485,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 15430000,
+        "eval_count": 64,
+        "eval_duration_ns": 1022032000,
+        "load_duration_ns": 6414600,
+        "total_duration_ns": 4200837400
+      },
+      {
+        "index": 1,
+        "concurrency": 4,
+        "warmup": false,
+        "wall_s": 2.1138682999880984,
+        "ttft_s": 1.0834250000771135,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 18220000,
+        "eval_count": 64,
+        "eval_duration_ns": 1029121000,
+        "load_duration_ns": 4305500,
+        "total_duration_ns": 2111446500
+      },
+      {
+        "index": 2,
+        "concurrency": 4,
+        "warmup": false,
+        "wall_s": 3.1625511000165716,
+        "ttft_s": 2.1302812999347225,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 15091000,
+        "eval_count": 64,
+        "eval_duration_ns": 1030492000,
+        "load_duration_ns": 5371600,
+        "total_duration_ns": 3160117400
+      },
+      {
+        "index": 3,
+        "concurrency": 4,
+        "warmup": false,
+        "wall_s": 1.0628720000386238,
+        "ttft_s": 0.02504680003039539,
+        "chunks": 62,
+        "prompt_eval_count": 26,
+        "prompt_eval_cached_count": 25,
+        "prompt_eval_duration_ns": 17914000,
+        "eval_count": 64,
+        "eval_duration_ns": 1036806000,
+        "load_duration_ns": 3258900,
+        "total_duration_ns": 1061048600
+      }
+    ]
+  }
+}

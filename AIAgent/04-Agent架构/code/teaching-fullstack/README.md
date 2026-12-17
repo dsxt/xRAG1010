@@ -135,3 +135,5 @@ HTTP 响应一旦开始流式发送，就不能再改变 HTTP 状态码。中途
 ---
 
 2026-12-16：后端 `pytest` 7 项通过；前端 `npm test` 1 项通过，`npm run build` 通过。Docker Compose 没有启动。
+
+2026-12-17 复测：后端仍为 7 项通过；前端升级到 Vitest 5.1.2 后 1 项通过，Vite 生产构建通过，`npm audit` 为 0。此次只升级 Vitest 及其传递依赖，没有用 `npm audit fix --force`。Docker Compose 仍未启动。

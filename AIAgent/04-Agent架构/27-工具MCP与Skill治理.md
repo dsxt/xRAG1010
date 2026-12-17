@@ -1,7 +1,7 @@
 # 工具、MCP 与 Skill 治理
 
 > 口径：2026-12-17。性质：设计稿。协议版本和头字段以 `16-口径总表.md` 第 5 节为准。团队怎么写 Skill，见 `01-工程实践/AI提效与FDE/02-能力底座.md` 第 2 节。这里只写平台怎么管。
-> 目录约定里，只有打开过的页面算事实。Codex 和 Cursor 的官方默认目录待核。
+> 目录约定只写已打开的厂商官方页面；不同产品和云端 / 远程 surface 不混用。
 
 ## 0. 问题
 
@@ -43,7 +43,7 @@
 
 ### 1.6 Hooks 不是工具
 
-面经里的 Claude Code Hooks 是宿主在工具前后执行的确定性代码，不是模型可选的工具。这批面经里 `hook` 词面 12 篇，标题写成 Hooks 的 1 篇。官方页这轮没有重开，能拦截什么、失败是否阻断，待核。平台侧的强制仍是注册、哈希和确认。
+面经里的 Claude Code command hooks 是宿主在生命周期事件上执行的确定性代码，不是模型可选的工具；官方明确写可用于 enforce project rules。prompt / agent hooks 仍需要模型判断，不能一并称为确定性。这批面经里 `hook` 词面 12 篇，标题写成 Hooks 的 1 篇。平台侧的强制仍是注册、哈希和确认。
 
 ### 1.7 Skill
 
@@ -60,7 +60,7 @@
 
 Claude Code v2.1.277（发布于 2026-09-18）的发布页写明：项目里没有 `CLAUDE.md` 时改读 `AGENTS.md`，可在 `/config` 的 Project instructions 里改。同一条写明 Bedrock、Vertex、Foundry 还没有这项。同一页的修复说明里出现了 `.claude/skills`，没有写它会读 `.agents/skills/`。
 
-Codex 和 Cursor 的官方默认目录待核。不要把论文里扫到的路径写成厂商承诺。
+Codex 官方发现目录是仓库各级 `.agents/skills/` 与用户级 `$HOME/.agents/skills/`。Cursor 本地 Agents Window 官方列出 `.agents/skills/`、`.cursor/skills/` 及对应用户目录，并兼容 `.claude/skills/`、`.codex/skills/`；这套发现规则不能直接外推到 Cloud Agents 或 remote SSH。
 
 ## 2. 代价
 
@@ -104,4 +104,4 @@ Codex 和 Cursor 的官方默认目录待核。不要把论文里扫到的路径
 | Claude Code v2.1.277 于 2026-09-18 发布。没有 `CLAUDE.md` 时改读 `AGENTS.md`。Bedrock、Vertex、Foundry 还没有。发布说明里出现 `.claude/skills`，没有写 `.agents/skills/` | 2026-12-17 | [v2.1.277](https://github.com/anthropics/claude-code/releases/tag/v2.1.277) |
 | issue #31005 的正文是在请求支持 `AGENTS.md` 和 `.agents/skills/`，不是发布说明 | 2026-12-17 | [claude-code#31005](https://github.com/anthropics/claude-code/issues/31005) |
 | 一篇论文的目录表写的是 `.claude/skills/`、`.github/skills/`、`.codex/skills/`、`.cursor/skills/`、`.gemini/skills/`。这是仓库扫描，不是厂商文档 | 2026-12-17 | [arXiv:2602.14690](https://arxiv.org/html/2602.14690) §6.2 |
-| Codex、Cursor 的官方默认 Skill 目录 | 2026-12-17 | 待核 |
+| Codex 仓库与用户级 `.agents/skills`；Cursor 本地 `.agents/skills`、`.cursor/skills` 及兼容目录 | 2026-12-17 | [Codex](https://developers.openai.com/codex/build-skills#where-codex-loads-local-skills)；[Cursor](https://docs.grok.com/build/agents-window/skills#skill-directories) |

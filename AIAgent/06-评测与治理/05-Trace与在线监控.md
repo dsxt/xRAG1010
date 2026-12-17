@@ -1,6 +1,6 @@
 # Trace 与在线监控
 
-> 口径：2026-12-17。性质：设计稿。语义约定钉在 OpenTelemetry GenAI v0.1.0（2026-11-21）。发布页和该标签的 README 没有写「全部仍是 Development」，这句话待核。
+> 口径：2026-12-17。性质：设计稿。语义约定钉在 OpenTelemetry GenAI v0.1.0（2026-11-21）。GenAI 整体与主要 agent spans 仍是 Development；复用的通用 OTel 属性可以有自身 Stable 状态。
 > 字段表不替代 `04-Agent架构/05-架构契约.md` 附录 B.10 和附录 C。这里只写 span 名字和线上怎么用。
 
 ## 0. 问题
@@ -71,5 +71,5 @@
 | 事实 | 核验日 | 来源 |
 | --- | --- | --- |
 | GenAI 语义约定独立仓库的第一版是 v0.1.0，发布于 2026-11-21。`invoke_workflow` span 并入进程内 agent span。进程外用 `gen_ai.client.invoke_agent`，进程内用 `gen_ai.invoke_agent.internal`。另有 `plan`、`gen_ai.execute_tool`。内容采集默认 `NO_CONTENT`。首 token 指标名为 `gen_ai.client.inference.time_to_first_chunk` | 2026-12-17 | [v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0) |
-| 「全部仍是 Development」 | 2026-12-17 | 待核。发布页和 v0.1.0 的 README 没有这句 |
+| GenAI 整体及主要 agent spans 在 v0.1.0 仍为 Development；复用的通用属性可以有自身 Stable 状态 | 2026-12-17 | [GenAI README v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/README.md)；[Agent spans](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/gen-ai-agent-spans.md) |
 | 先看 trace；代码评估器做确定性检查；judge 做语义检查；告警前对人工标签校准；失败 trace 进数据集 | 2026-12-17 | [Langfuse，2026-12-08](https://langfuse.com/blog/2026-12-08-how-to-evaluate-agent-traces) |
