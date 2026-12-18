@@ -321,6 +321,12 @@ return result.concluded ? { kind: 'completed' } : null
 - 清理不完整会**阻塞替换**直到 Host 重启（`:368`、`:501`）；
 - `watch()`（`:195`）给管理界面推服务器视图，`whenSettled()`（`:228`）等所有服务器离开首次尝试。
 
+OAuth 不在连接里自己弹浏览器。`McpOAuthAuthorization.start`（`oauth.ts:76-80`）要求调用方显式开始；进行中的尝试直接返回原视图。刷新在 `oauth-credentials.ts` 的 `transport`（`:210-234`）：取 token 时如果 `expiresAt` 已到就 `refreshAuthorization`；收到 401 且能对上这次请求的 token，再刷新一次。没有 refresh token 就要求重新授权（`:184`）。刷新写回同一条凭据记录，并且 `redirect: 'error'`，不跟随重定向（`:243`）。
+
+`McpGeneration` 是一代传输（`generation.ts:11`）。`close`（`:96-117`）先中止这一代的 signal，再关传输，然后等已经发出的工作结束。调用方自己的超时不取消那份工作（`run` 的注释，`:68-73`）。清理在 `closeTimeoutMs` 内没结束，返回里 `cleanupError` 写明没结算；传输已经报告关闭时 `closeConfirmed` 仍为真。
+
+PTC 嵌套调用在 `tool-registry-ptc/src/ptc.ts` 的 `runBinding`（`:545`）。子调用 id 是 `${父 callId}:ptc:${序号}`（`:560`）。传给宿主的 `parent` 只有 `{ token: exec.token, host: exec.host }`（`:577`），注释写明孩子继承父的宿主和目录。程序已经结束时不再派发（`:549-551`）。次数在校验之前就计入上限（`:552-557`）。
+
 ## 11 MCP 工具如何进工具表
 
 `syncTools()`（`mcp-client/src/tools.ts:186`）分两阶段：
@@ -379,8 +385,8 @@ return `${normalized.slice(0, 64 - 12 - 1)}_${hash}`
 
 ## 这次没在源码里确认
 
-- PTC root（`packages/core/tool-registry-ptc`）内部如何绑定程序、如何转发嵌套调用的 `parent`，我只读了 `ToolExecutionInput.parent` 的契约（`src/contracts.ts:277`），没有读实现。
-- `mcp-client` 的 OAuth（`oauth.ts` / `oauth-credentials.ts` / `oauth-options.ts`）与 `probe.ts`、`credentials.ts`、`templates.ts`、`generation.ts`、`deadline.ts`、`diagnostic.ts` 未读，OAuth 刷新时序、探测预算、`McpGeneration` 的关闭语义没有核实。
+- PTC 程序怎么被装进运行时、以及 `parent` 之外的字段怎么传。`runBinding` 的 id、`parent` 和次数上限已读。
+- `probe.ts`、`credentials.ts`、`templates.ts`、`oauth-options.ts`、`deadline.ts`、`diagnostic.ts` 没读。刷新时序和 `McpGeneration.close` 已写在第十节。
 - `dsh-mcp-manager` 的 `entry.ts` / `types.ts`（条目 schema、状态联合）未逐行读；`watch()` 的合并策略只看了实现轮廓。
 - `src/presentation.ts`（`ToolCallView` / `ToolResultView` 的卡片种类）只读了字段级 JSDoc，没有逐个核对 UI 侧渲染。
 - 沙箱与权限预设如何把「工具名 + 参数」映射成 `ask`/`deny` 属于 07，本文只确认了挂点位置。

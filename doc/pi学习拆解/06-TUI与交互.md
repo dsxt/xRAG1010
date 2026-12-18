@@ -124,6 +124,20 @@ packages/coding-agent/src/
 | 键位 | `TUI_KEYBINDINGS` / `APP_KEYBINDINGS` + 用户配置 | 未读 |
 | 其他形态 | print / json / rpc 与 SDK | CLI / TUI / Desktop / Web / ACP / 消息网关 |
 
+## 事件怎么落到界面上
+
+`subscribeToAgent`（`interactive-mode.ts:3656-3659`）把 `session.subscribe` 交给 `handleEvent`。和排障有关的几支：
+
+- `agent_start` 清掉待处理工具。
+- `turn_start` 按设置打开终端进度，并显示 working 指示。
+- `message_end` 对用户消息直接跳过；助手消息若是 `aborted`，把错误写成 `Operation aborted`（有重试次数就带上次数），然后更新正在流式显示的组件。
+- `agent_end` 关掉终端进度、拿掉流式组件、清掉待处理工具。
+- `entry_appended` 里类型是 `compaction` 且它是当前上下文第一条时，清空聊天再按分支重画。
+
+同一 switch 里还有 `message_start`、`message_update`、工具执行的 start/update/end、`compaction_start` / `compaction_end`、自动重试和摘要重试。那些分支的组件细节没逐行抄。
+
+排障时常用的默认键在 `core/keybindings.ts` 的 `APP_KEYBINDINGS`，不在 `TUI_KEYBINDINGS` 全表里：Escape 取消，Ctrl+C 清编辑器，Ctrl+D 在编辑器为空时退出，Ctrl+Z 挂起（`win32` 上这个默认是空），Shift+Tab 切换思考档，Ctrl+P 下一个模型，Ctrl+L 打开模型选择，Ctrl+O 展开工具输出，Ctrl+T 切换思考块，Ctrl+G 外部编辑器，Ctrl+X 复制。排队的下一条在 Windows 和 WSL 上是 Ctrl+Q，其它平台是 Alt+Enter；把队列取回来在 Windows 和 WSL 上是 Alt+Q，其它平台是 Alt+Up。`TUI_KEYBINDINGS` 来自 `@earendil-works/pi-tui`，完整默认表没抄。
+
 ## 坑与不变量
 
 1. **键位不硬编码。** 默认值进 `TUI_KEYBINDINGS` 或 `APP_KEYBINDINGS`。
@@ -134,11 +148,11 @@ packages/coding-agent/src/
 
 ## 这次没在源码里确认
 
-- `interactive-mode.ts` 的具体事件订阅、流式输出与中断处理。
+- `interactive-mode.ts` 里 `message_update`、工具执行和压缩分支的组件细节。订阅入口、中断时的 `message_end` 和 `agent_end` 已写入上一节。
 - `tui-renderer.ts`、`chat-viewport.ts` 如何把 `AgentSession` 事件映射到行。
 - `packages/tui/src/tui.ts` 的差分算法与 `layout.ts` 的布局规则。
 - 原生模块（darwin/linux/win32）具体导出了哪些 N-API 函数。
-- `TUI_KEYBINDINGS` 的完整默认表。
+- `TUI_KEYBINDINGS` 的完整默认表。排障相关的 `APP_KEYBINDINGS` 已写入上一节。
 - `session-share.ts` 与 Hugging Face 发布流程。
 
 ## 自检问题

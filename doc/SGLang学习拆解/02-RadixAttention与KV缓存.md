@@ -1,9 +1,23 @@
 # 02 RadixAttention 与 KV 缓存
 
 > 源码快照：`C:\xProject\sglang`，git `adda3cac780823613a2cc06d548063242a81ca63`（2026-12-18）。所有行号只对这一棵树有效。
-> 本篇讲 `mem_cache/radix_cache.py` 这条路径。同一目录下还有 `unified_radix_cache.py`（281 KB）、`pure_swa_radix_cache.py`，`mem_cache/README.md:40-44` 说它们正在收敛到 Unified Radix Cache；我**没有读 unified 的本体**。
+> 下面的匹配、分裂、锁和淘汰读的是 `mem_cache/radix_cache.py`。默认构造已经不是这个类，见下一节。`unified_radix_cache.py` 本体这次没读。
 
 ---
+
+## 默认构造的是哪一个类
+
+`build_kv_cache` 只在一处造树：`kv_cache_builder.py:591` 调用 `create_tree_cache`。`registry.py:283-298` 在 `--radix-cache-backend` 为空时走 `default_radix_cache_factory`（`:86-154`）。未设 backend、也没开下面这些开关时，落点是 `create_unified_radix_cache`，里面 `cache = UnifiedRadixCache(params)`（`:232`）。
+
+例外：
+
+- 关掉 radix，且是纯 SWA，并且 decode retraction 不是 `host_pool`：`PureSWARadixCache`（`:94-101`）。关掉 radix 的其余情况仍走 unified（`:102`）。
+- `enable_lmcache`：`LMCacheUnifiedRadixCache`（`:104-130`）。
+- `enable_unified_cache_external_linker`：unified（`:132-133`）。
+- 缓存开着且是纯 SWA：`PureSWARadixCache`（`:135-138`）。
+- `enable_flexkv`：flexkv 工厂（`:140-152`），那个类继承 `RadixCache`（`storage/flexkv/flexkv_radix_cache.py:74`）。
+
+`radix_cache.py` 仍是旧树的节点、锁和淘汰。unified 的句柄是 `NodeId`，那部分留在未读清单。
 
 ## 结论（先看这三条）
 
@@ -664,7 +678,7 @@ total_tokens = (len(req.full_untruncated_fill_ids) - req.prefix_len
 ## 这次没在源码里确认
 
 - `mem_cache/unified_radix_cache.py`（281 KB）**没读本体**。它在 `base_prefix_cache.py` 里的引用显示它的节点句柄是 `NodeId` 而不是节点对象（`:570-577`），还有 `rotation_base`（逻辑页 KV 分片，`:585-594`）等 `radix_cache.py` 没有的概念。
-- `mem_cache/registry.py`、`kv_cache_builder.py:439` 的 `build_kv_cache` **没逐行读**，所以「默认用哪个树」没有直接证据。
+- `build_kv_cache` 里池子大小和 SWA 参数的前半段没逐行读。树的选择已经读过：它在 `:591` 交给 `create_tree_cache`。
 - `mem_cache/memory_pool.py`（302 KB）只读了 `ReqToTokenPool`（`:494-593`）。`MHATokenToKVPool` / `MLATokenToKVPool` 的物理布局没读。
 - `allocator/swa.py`（37 KB）、`page_interleave.py`（26 KB）、`hisparse.py`（21 KB）只读了函数列表。
 - `mem_cache/prefill_budget.py` 的 `SWAPrefillBudget`（`:450`）和 `ChainPrefillBudget`（`:703`）**没读实现**，只读了基类 `PrefillBudget`。
